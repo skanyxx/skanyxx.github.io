@@ -1,727 +1,252 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skanyxx: orchestrate your company's AI agents, with one memory for the whole company</title>
-<meta name="description" content="Skanyxx orchestrates a company's AI agents at scale on kagent and keeps one shared memory for the whole company, with access, approvals and audit, installed inside your own Kubernetes.">
-<meta property="og:title" content="Skanyxx: orchestrate your company's AI agents, with one memory for the whole company">
-<meta property="og:description" content="Build, run and govern every agent your company uses, on kagent, with one shared memory of what the company knows.">
-<meta property="og:type" content="website">
+<title>Skanyxx: build, run and govern your company&#39;s AI agents</title>
+<meta name="description" content="Skanyxx is a company workspace for AI agents on kagent. Build, run and govern them with one shared company memory, in your own environment.">
+<link rel="canonical" href="https://skanyxx.com/">
 <meta property="og:url" content="https://skanyxx.com/">
-<meta name="theme-color" content="#0b0912">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0912'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='700' fill='%237c6cff' text-anchor='middle'%3ES%3C/text%3E%3Ccircle cx='32' cy='12' r='5' fill='%237c6cff'/%3E%3C/svg%3E">
-<style>
-:root {
-  --bg: #0b0912;
-  --bg-2: #110e1c;
-  --surface: #171327;
-  --surface-2: #1e1933;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-2: rgba(255, 255, 255, 0.14);
-  --text: #f4f2fb;
-  --muted: #a9a3c2;
-  --dim: #7a7494;
-  --accent: #7c6cff;
-  --accent-2: #a78bfa;
-  --accent-3: #38d9c0;
-  --warn: #f5b74e;
-  --glow: rgba(124, 108, 255, 0.35);
-  --radius: 16px;
-  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-a { color: inherit; text-decoration: none; }
-img, svg { display: block; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-
-/* Backdrop */
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.backdrop::before, .backdrop::after {
-  content: ""; position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.55;
-}
-.backdrop::before { width: 720px; height: 720px; left: -200px; top: -260px; background: radial-gradient(circle, #5b3fd6 0%, transparent 70%); }
-.backdrop::after { width: 640px; height: 640px; right: -220px; top: 280px; background: radial-gradient(circle, #1f7a6d 0%, transparent 70%); opacity: 0.35; }
-.grid-bg {
-  position: absolute; inset: 0;
-  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 70%);
-  opacity: 0.5;
-}
-
-/* Header */
-header.top {
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(11, 9, 18, 0.72);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
-}
-.nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.08em; font-size: 15px; }
-.brand-mark { width: 32px; height: 32px; }
-.nav-links { display: flex; gap: 28px; list-style: none; font-size: 14px; color: var(--muted); }
-.nav-links a:hover { color: var(--text); }
-.btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 11px 20px; border-radius: 999px; font-weight: 600; font-size: 14px;
-  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
-  border: 1px solid transparent; cursor: pointer;
-}
-.btn-primary { background: linear-gradient(135deg, var(--accent), #9b5cff); color: #fff; box-shadow: 0 10px 30px -10px var(--glow); }
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 16px 40px -12px var(--glow); }
-.btn-ghost { border-color: var(--line-2); color: var(--text); background: rgba(255,255,255,0.02); }
-.btn-ghost:hover { border-color: var(--accent-2); }
-.menu-toggle { display: none; background: none; border: 1px solid var(--line-2); color: var(--text); border-radius: 10px; padding: 8px 10px; }
-
-/* Hero */
-.hero { padding: 64px 0 48px; position: relative; }
-.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
-.eyebrow {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-  background: rgba(124,108,255,0.12); border: 1px solid rgba(124,108,255,0.35);
-  color: var(--accent-2); font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
-}
-.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-3); box-shadow: 0 0 12px var(--accent-3); }
-h1 { font-size: clamp(38px, 5.2vw, 64px); line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; margin: 22px 0 20px; }
-.grad { background: linear-gradient(120deg, #fff 0%, #c9bdff 40%, var(--accent) 70%, var(--accent-3) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lead { font-size: 19px; color: var(--muted); max-width: 560px; }
-.cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
-.trust { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 36px; color: var(--dim); font-size: 13px; }
-.trust span { display: inline-flex; align-items: center; gap: 8px; }
-.trust svg { width: 16px; height: 16px; color: var(--accent-3); }
-
-/* Product window mock */
-.window {
-  background: linear-gradient(180deg, rgba(30,25,51,0.95), rgba(17,14,28,0.95));
-  border: 1px solid var(--line-2); border-radius: 18px;
-  box-shadow: 0 40px 120px -40px rgba(124,108,255,0.55), 0 0 0 1px rgba(255,255,255,0.02) inset;
-  overflow: hidden;
-}
-.win-bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-.win-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a3456; display: block; }
-.win-bar b { margin-left: 10px; font-size: 12px; color: var(--dim); font-weight: 500; }
-.win-body { display: grid; grid-template-columns: 150px 1fr; min-height: 380px; }
-.win-side { border-right: 1px solid var(--line); padding: 14px 10px; font-size: 12px; color: var(--dim); }
-.win-side p { padding: 7px 10px; border-radius: 8px; margin-bottom: 2px; }
-.win-side p.on { background: rgba(124,108,255,0.16); color: var(--text); }
-.win-side small { display: block; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; margin: 12px 10px 6px; color: #5d5877; }
-.win-main { padding: 18px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
-.msg { max-width: 88%; padding: 10px 13px; border-radius: 12px; }
-.msg.me { align-self: flex-end; background: rgba(124,108,255,0.22); border: 1px solid rgba(124,108,255,0.3); }
-.msg.ai { background: var(--surface-2); border: 1px solid var(--line); color: #dcd7f0; }
-.msg .src { display: block; margin-top: 8px; font-size: 11px; color: var(--accent-3); }
-.approve {
-  border: 1px solid rgba(245,183,78,0.4); background: rgba(245,183,78,0.08);
-  border-radius: 12px; padding: 12px 13px;
-}
-.approve h4 { font-size: 12px; color: var(--warn); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-.approve code { font-family: var(--mono); font-size: 11.5px; color: #f1e7cf; }
-.approve .acts { display: flex; gap: 8px; margin-top: 10px; }
-.approve .acts span { font-size: 11.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-2); }
-.approve .acts span.ok { background: var(--accent); border-color: var(--accent); color: #fff; }
-.who { font-size: 11px; color: var(--dim); }
-
-/* Sections */
-section { padding: 64px 0; position: relative; }
-.kicker { color: var(--accent-2); font-weight: 700; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
-h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -0.02em; margin: 10px 0 12px; font-weight: 800; }
-.sub { color: var(--muted); font-size: 18px; max-width: 720px; }
-.center { text-align: center; }
-.center .sub { margin: 0 auto; }
-
-/* Product tabs */
-.ptabs { display: grid; grid-template-columns: 300px 1fr; gap: 20px; margin-top: 32px; }
-.ptab-list { display: flex; flex-direction: column; gap: 4px; }
-.ptab-list button {
-  display: flex; align-items: center; gap: 12px; text-align: left; padding: 11px 14px; border-radius: 12px;
-  border: 1px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-}
-.ptab-list button svg { width: 20px; height: 20px; flex: none; color: var(--accent-2); }
-.ptab-list button:hover { color: var(--text); background: rgba(255,255,255,0.03); }
-.ptab-list button[aria-selected="true"] { color: var(--text); background: rgba(124,108,255,0.14); border-color: rgba(124,108,255,0.35); }
-.ptab-panels { display: grid; }
-.ptab-panels .card { grid-area: 1 / 1; padding: 32px; }
-.ptab-panels .card[hidden] { display: block; visibility: hidden; }
-.ptab-panels .card:hover { transform: none; }
-.ptab-panels .card .ico { width: 48px; height: 48px; margin-bottom: 18px; }
-.ptab-panels .card .ico svg { width: 24px; height: 24px; }
-.ptab-panels .card h3 { font-size: 24px; margin-bottom: 12px; }
-.ptab-panels .card p { font-size: 16.5px; max-width: 640px; }
-.ptab-panels .card ul { margin-top: 20px; gap: 10px; }
-.ptab-panels .card li { font-size: 15px; }
-
-.card {
-  position: relative; padding: 20px 22px; border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(30,25,51,0.7), rgba(17,14,28,0.7));
-  border: 1px solid var(--line);
-  transition: border-color .25s ease, transform .25s ease;
-}
-.card:hover { border-color: rgba(124,108,255,0.45); transform: translateY(-2px); }
-.ico {
-  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 12px;
-  background: rgba(124,108,255,0.14); border: 1px solid rgba(124,108,255,0.3); color: var(--accent-2);
-}
-.ico svg { width: 20px; height: 20px; }
-.card h3 { font-size: 17px; margin-bottom: 8px; }
-.card p { color: var(--muted); font-size: 14.5px; }
-.card ul { list-style: none; margin-top: 12px; display: grid; gap: 6px; }
-.card li { color: var(--muted); font-size: 13.5px; padding-left: 18px; position: relative; }
-.card li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
-.pill { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
-.pill.soon { color: var(--warn); background: rgba(245,183,78,0.12); border: 1px solid rgba(245,183,78,0.35); }
-.pill.preview { color: var(--accent-3); background: rgba(56,217,192,0.1); border: 1px solid rgba(56,217,192,0.35); }
-
-/* Governance band */
-.govern { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; margin-top: 32px; }
-.qa { display: grid; gap: 8px; }
-.qa div { display: grid; grid-template-columns: 130px 1fr; gap: 14px; padding: 12px 18px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--line); }
-.qa b { color: var(--accent-2); font-size: 15px; }
-.qa > div > span { color: var(--muted); font-size: 15px; }
-.govern > * { min-width: 0; }
-.policy { overflow-x: auto; }
-.policy {
-  font-family: var(--mono); font-size: 13px; line-height: 1.75;
-  background: #0d0b17; border: 1px solid var(--line-2); border-radius: 16px; padding: 22px 24px; color: #cfc8ee;
-  box-shadow: 0 30px 80px -40px var(--glow);
-}
-.policy .k { color: var(--accent-2); }
-.policy .s { color: var(--accent-3); }
-.policy .c { color: #5d5877; }
-.policy .d { color: var(--warn); }
-
-/* Architecture */
-.arch { margin-top: 32px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,0.015); padding: 24px; }
-.arch svg { width: 100%; height: auto; }
-
-/* Security list */
-.sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 32px; }
-.sec > div { display: flex; gap: 14px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,0.02); }
-.sec svg { flex: none; width: 22px; height: 22px; color: var(--accent-3); margin-top: 2px; }
-.sec h4 { font-size: 16px; margin-bottom: 4px; }
-.sec p { color: var(--muted); font-size: 14.5px; }
-
-/* Deploy */
-.subhead { margin-top: 40px; scroll-margin-top: 90px; }
-.subhead h3 { font-size: 22px; margin-bottom: 6px; }
-.subhead p { color: var(--muted); font-size: 16px; max-width: 720px; }
-.deploy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
-.deploy .card h3 { font-size: 16px; }
-
-/* Editions */
-.editions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; align-items: stretch; }
-.ed { padding: 24px 22px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,0.02); display: flex; flex-direction: column; }
-.ed.hl { border-color: rgba(124,108,255,0.6); background: linear-gradient(180deg, rgba(124,108,255,0.14), rgba(17,14,28,0.6)); box-shadow: 0 30px 90px -40px var(--glow); }
-.ed .tag { font-size: 12px; font-weight: 700; color: var(--accent-2); letter-spacing: 0.08em; text-transform: uppercase; }
-.ed h3 { font-size: 26px; margin: 8px 0 6px; }
-.ed .for { color: var(--muted); font-size: 14.5px; min-height: 46px; }
-.ed ul { list-style: none; margin: 16px 0 20px; display: grid; gap: 8px; flex: 1; align-content: start; }
-.ed li { font-size: 14px; color: #d9d3ef; padding-left: 24px; position: relative; }
-.ed li::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: rgba(56,217,192,0.15); border: 1px solid var(--accent-3); }
-.ed li.plus { color: var(--accent-2); font-weight: 600; padding-left: 0; }
-.ed li.plus::before { display: none; }
-.ed .btn { justify-content: center; }
-.addons { margin-top: 20px; text-align: center; color: var(--muted); font-size: 15px; }
-.addons b { color: var(--text); }
-
-/* FAQ */
-.faq { margin: 32px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-details { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,0.02); padding: 16px 20px; }
-summary { cursor: pointer; font-weight: 600; font-size: 16px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--accent-2); font-size: 20px; line-height: 1; }
-details[open] summary::after { content: "−"; }
-details p { color: var(--muted); margin-top: 12px; font-size: 15px; }
-
-/* CTA band */
-.cta-band {
-  margin: 0 0 64px; padding: 48px; border-radius: 28px; text-align: center;
-  background: radial-gradient(ellipse at top, rgba(124,108,255,0.35), transparent 70%), linear-gradient(180deg, #1a1430, #120f20);
-  border: 1px solid rgba(124,108,255,0.4);
-}
-.cta-band h2 { margin-top: 0; }
-.cta-band .cta-row { justify-content: center; }
-
-footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--dim); font-size: 13.5px; }
-.foot { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
-.foot nav { display: flex; gap: 22px; flex-wrap: wrap; }
-.foot a:hover { color: var(--text); }
-
-/* Reveal */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
-.reveal.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .card, .btn { transition: none; }
-}
-
-/* Responsive */
-@media (max-width: 980px) {
-  .hero-grid, .govern { grid-template-columns: 1fr; }
-  .editions, .sec, .deploy { grid-template-columns: 1fr 1fr; }
-  .ptabs { grid-template-columns: 1fr; }
-  .ptab-list { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
-  .ptab-list button { white-space: nowrap; scroll-snap-align: start; }
-  .nav-links { display: none; }
-  .nav-links.open { display: flex; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--bg-2); border-bottom: 1px solid var(--line); padding: 8px 24px 16px; }
-  .nav-links.open a { display: block; padding: 10px 0; }
-  .menu-toggle { display: inline-flex; }
-  .nav .btn-primary { display: none; }
-}
-@media (max-width: 640px) {
-  section { padding: 48px 0; }
-  .hero { padding: 48px 0 32px; }
-  .editions, .sec, .deploy, .faq { grid-template-columns: 1fr; }
-  .ptab-panels .card { padding: 22px; }
-  .qa div { grid-template-columns: 1fr; gap: 4px; }
-  .win-body { grid-template-columns: 1fr; }
-  .win-side { display: none; }
-  .cta-band { padding: 48px 24px; }
-  .arch { padding: 16px; overflow-x: auto; }
-  .arch svg { min-width: 760px; }
-}
-</style>
+<meta property="og:site_name" content="Skanyxx">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skanyxx: build, run and govern your company&#39;s AI agents">
+<meta property="og:description" content="Skanyxx is a company workspace for AI agents on kagent. Build, run and govern them with one shared company memory, in your own environment.">
+<meta property="og:image" content="https://skanyxx.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Skanyxx: put agents to work, keep the last word.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/home.css">
+<link rel="stylesheet" href="/assets/css/river.css">
+<noscript><style>.sky{display:none}body{background:#070807 url("/assets/river-still.jpg") center top / cover no-repeat fixed}</style></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://skanyxx.com/#organization","name":"Skanyxx","url":"https://skanyxx.com/","logo":"https://skanyxx.com/assets/favicon.svg","email":"support@skanyxx.com"},{"@type":"WebSite","name":"Skanyxx","url":"https://skanyxx.com/","publisher":{"@id":"https://skanyxx.com/#organization"}},{"@type":"SoftwareApplication","name":"Skanyxx","url":"https://skanyxx.com/","description":"Skanyxx is a company workspace for AI agents on kagent. Build, run and govern them with one shared company memory, in your own environment.","applicationCategory":"BusinessApplication","operatingSystem":"Kubernetes","publisher":{"@id":"https://skanyxx.com/#organization"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does any of our data leave our network?","acceptedAnswer":{"@type":"Answer","text":"Nothing is sent to us. Skanyxx, kagent and your data stay in your environment. Text goes out only to the services you connect, such as a cloud model or a messenger. With local models and no such services, it stays inside. The licence is checked offline."}},{"@type":"Question","name":"Where does Skanyxx run?","acceptedAnswer":{"@type":"Answer","text":"In your own cloud or data centre, on your Kubernetes cluster, or on one Linux machine. It ships as one package, and your platform team chooses whether to use the bundled services or connect its own."}},{"@type":"Question","name":"Which models can we use?","acceptedAnswer":{"@type":"Answer","text":"The major cloud model providers and local models. Several models can be configured, with one default for new agents, and they are called on your own accounts."}},{"@type":"Question","name":"We already run kagent. Can we keep it?","acceptedAnswer":{"@type":"Answer","text":"Yes. Skanyxx connects to the kagent you already operate and orchestrates the agents there. Securing that kagent stays with your team."}},{"@type":"Question","name":"Is Skanyxx open source?","acceptedAnswer":{"@type":"Answer","text":"kagent is open source, and Skanyxx is the licensed product on top. Your licence is a signed file with your edition, seats and add-ons."}}]}</script>
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"><div class="grid-bg"></div></div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></symbol>
-    <symbol id="i-brain" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 0V7a3 3 0 0 0-3-3Zm6 0a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 0"/></symbol>
-    <symbol id="i-git" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-5 4-10 6"/></g></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g></symbol>
-    <symbol id="i-hand" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z M8.5 12l2.5 2.5 4.5-5"/></symbol>
-    <symbol id="i-flow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/></g></symbol>
-    <symbol id="i-plug" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></symbol>
-    <symbol id="i-gauge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/></g></symbol>
-    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></g></symbol>
-    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
-    <symbol id="i-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></g></symbol>
-    <symbol id="i-desktop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></g></symbol>
-    <symbol id="i-cloudoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/><path d="m3 3 18 18"/></g></symbol>
-    <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M17 5l2 2M14 8l2 2"/></g></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4M9 13h6M9 17h6"/></g></symbol>
-    <symbol id="i-net" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></g></symbol>
-  </defs>
-</svg>
-
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <div class="wrap nav">
-    <a href="#top" class="brand" aria-label="Skanyxx home">
-      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#38d9c0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#151125" stroke="rgba(255,255,255,.12)"/><text x="32" y="45" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="800" fill="url(#bm)" text-anchor="middle">S</text><circle cx="32" cy="12" r="4.5" fill="#7c6cff"/><circle cx="50" cy="21" r="3" fill="#7c6cff" opacity=".6"/><circle cx="14" cy="21" r="3" fill="#7c6cff" opacity=".6"/></svg>
-      SKANYXX
-    </a>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#product">Product</a></li>
-      <li><a href="#governance">Orchestration</a></li>
-      <li><a href="#architecture">Architecture</a></li>
-      <li><a href="#security">Security</a></li>
-      <li><a href="#deploy">Deploy</a></li>
-      <li><a href="#editions">Editions</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <a href="#contact" class="btn btn-primary">Book a demo</a>
-    <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+  <div class="wrap bar">
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7H13.5a4.5 4.5 0 0 0 0 9h5a4.5 4.5 0 0 1 0 9H9"/><circle cx="25" cy="7" r="3.5"/><circle cx="7" cy="25" r="3.5"/></svg><span>Skanyxx</span></a>
+    <nav class="bar-links" aria-label="Main"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li></ul></nav>
+    <button class="motion" type="button" data-motion hidden>Pause motion</button>
+    <a class="btn btn-line bar-demo" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a>
+    <details class="menu">
+      <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><span>Menu</span></summary>
+      <nav aria-label="Menu"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li><li><a href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a></li><li><button class="motion" type="button" data-motion hidden>Pause motion</button></li></ul></nav>
+    </details>
   </div>
 </header>
-
-<main id="top">
-<!-- Hero -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow"><span class="dot"></span>Agent orchestration and company memory, on kagent</span>
-      <h1>Orchestrate every AI agent in your company. <span class="grad">With one memory they all share.</span></h1>
-      <p class="lead">Skanyxx is where a company builds, runs and governs its AI agents at scale. It orchestrates them on kagent and keeps the company's knowledge as one shared memory, so every agent starts from what the company already knows. Everything runs inside your own Kubernetes.</p>
-      <div class="cta-row">
-        <a href="#contact" class="btn btn-primary">Book a demo</a>
-        <a href="#product" class="btn btn-ghost">See the product</a>
-      </div>
-      <div class="trust">
-        <span><svg><use href="#i-check"/></svg>Built on open-source kagent</span>
-        <span><svg><use href="#i-check"/></svg>Offline licence, no phone-home</span>
-      </div>
-    </div>
-
-    <div class="window reveal" role="img" aria-label="Skanyxx chat with an approval request">
-      <div class="win-bar"><i></i><i></i><i></i><b>skanyxx.acme.internal / Chat</b></div>
-      <div class="win-body">
-        <div class="win-side">
-          <small>Work</small>
-          <p class="on">Chat</p><p>Library</p><p>Workflows</p>
-          <small>Agents</small>
-          <p>Agents</p><p>Studio</p><p>Tool servers</p><p>Models</p>
-          <small>Admin</small>
-          <p>People</p><p>Audit</p>
-        </div>
-        <div class="win-main">
-          <div class="who">support-assistant · team Billing</div>
-          <div class="msg me">Customer 4471 was charged twice. Refund the second payment.</div>
-          <div class="msg ai">The second charge matches our refund policy: duplicate payments are refunded within 14 days.
-            <span class="src">Company memory: company/refund-window · facts/payments-duplicates</span>
-          </div>
-          <div class="approve">
-            <h4>⏸ Approval required before this tool call</h4>
-            <code>billing.refund(payment="pi_29XK", amount=149.00)</code>
-            <div class="acts"><span class="ok">Approve</span><span>Reject</span></div>
-          </div>
-          <div class="who">Requested by dana@acme · audited</div>
-        </div>
-      </div>
-    </div>
+<main id="main" tabindex="-1">
+<canvas class="sky" data-sky aria-hidden="true"></canvas>
+<section class="source">
+  <div class="words" data-quiet>
+    <h1>Put agents to work. <em>Keep the last word.</em></h1>
+    <p class="intro">Skanyxx is the workspace where a company builds, runs and governs its AI agents. They share one company memory, run on open-source kagent, and stay in your own environment.</p>
+    <p class="actions"><a class="btn btn-lime" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a>
+    <a class="btn btn-line" href="/modules/">See the modules</a></p>
   </div>
 </section>
-
-<!-- Product -->
-<section id="product">
-  <div class="wrap">
-    <p class="kicker">Product</p>
-    <h2>Everything your company needs to work with agents</h2>
-    <p class="sub">One workspace for the people who use agents, the people who build them and the people who answer for them.</p>
-    <div class="ptabs reveal">
-      <div class="ptab-list" role="tablist" aria-label="Product areas">
-        <button role="tab" id="t-chat" aria-controls="p-chat" aria-selected="true"><svg><use href="#i-chat"/></svg>Chat with your agents</button>
-        <button role="tab" id="t-memory" aria-controls="p-memory" aria-selected="false" tabindex="-1"><svg><use href="#i-brain"/></svg>Company memory and Library</button>
-        <button role="tab" id="t-studio" aria-controls="p-studio" aria-selected="false" tabindex="-1"><svg><use href="#i-git"/></svg>Studio</button>
-        <button role="tab" id="t-flow" aria-controls="p-flow" aria-selected="false" tabindex="-1"><svg><use href="#i-flow"/></svg>Workflows and schedules</button>
-        <button role="tab" id="t-access" aria-controls="p-access" aria-selected="false" tabindex="-1"><svg><use href="#i-lock"/></svg>Access control</button>
-        <button role="tab" id="t-approve" aria-controls="p-approve" aria-selected="false" tabindex="-1"><svg><use href="#i-hand"/></svg>Human approvals</button>
-        <button role="tab" id="t-models" aria-controls="p-models" aria-selected="false" tabindex="-1"><svg><use href="#i-plug"/></svg>Models and tools</button>
-        <button role="tab" id="t-quota" aria-controls="p-quota" aria-selected="false" tabindex="-1"><svg><use href="#i-gauge"/></svg>Quotas, usage and cost</button>
-        <button role="tab" id="t-audit" aria-controls="p-audit" aria-selected="false" tabindex="-1"><svg><use href="#i-eye"/></svg>Audit and sandboxes</button>
-      </div>
-      <div class="ptab-panels">
-        <article class="card" role="tabpanel" id="p-chat" aria-labelledby="t-chat">
-          <div class="ico"><svg><use href="#i-chat"/></svg></div>
-          <h3>Chat with your agents</h3>
-          <p>Streamed answers. A new conversation shows which company cards and earlier conversations were brought in. Conversations persist and can be continued, shared or forked.</p>
-          <ul><li>Attach PDF, Word, Excel, images and text</li><li>Read-only share links</li><li>Diagrams in answers</li><li>Voice input</li></ul>
-        </article>
-        <article class="card" role="tabpanel" id="p-memory" aria-labelledby="t-memory" hidden>
-          <div class="ico"><svg><use href="#i-brain"/></svg></div>
-          <h3>Company memory and Library</h3>
-          <p>Knowledge as small cards (what and why) with scopes from personal to company, versions and lift, served to every agent. Know-how stops living in private chats.</p>
-          <ul><li>Search across cards, including the text of uploaded documents</li><li>Upload PDF, Word, Excel, CSV</li><li>A company-wide facts scope</li></ul>
-        </article>
-        <article class="card" role="tabpanel" id="p-studio" aria-labelledby="t-studio" hidden>
-          <div class="ico"><svg><use href="#i-git"/></svg></div>
-          <h3>Studio: agents as pull requests</h3>
-          <p>Builders describe an agent in a form or a chat. Skanyxx opens a pull request in your agent repository, optional CI checks run on it, a supervisor merges it, and the agent goes live on kagent.</p>
-          <ul><li>Templates and plugin recipes</li><li>Preview chat before merge</li><li>Deploy status for every change</li></ul>
-        </article>
-        <article class="card" role="tabpanel" id="p-flow" aria-labelledby="t-flow" hidden>
-          <div class="ico"><svg><use href="#i-flow"/></svg></div>
-          <h3>Workflows, schedules, pipelines</h3>
-          <p>Chain agents into workflows with PDF and JSON reports, run an agent on a schedule, or move tickets from your tracker through planning, coding, review and QA stage agents.</p>
-        </article>
-        <article class="card" role="tabpanel" id="p-access" aria-labelledby="t-access" hidden>
-          <div class="ico"><svg><use href="#i-lock"/></svg></div>
-          <h3>Access control</h3>
-          <p>Roles, teams and departments decide who may do what. Every API route checks the caller's role on the server.</p>
-          <ul><li>Owner, supervisor, builder, employee</li><li>Per-agent access and owner teams <span class="pill soon">Coming</span></li><li>Admin groups and custom roles <span class="pill soon">Coming</span></li></ul>
-        </article>
-        <article class="card" role="tabpanel" id="p-approve" aria-labelledby="t-approve" hidden>
-          <div class="ico"><svg><use href="#i-hand"/></svg></div>
-          <h3>Human approvals</h3>
-          <p>Mark a tool server "approve before each call". In Chat, the agent pauses and asks the person in the conversation, and every decision is audited.</p>
-          <ul><li>Approve or reject with a reason</li><li>Approver groups and deadlines <span class="pill soon">Coming</span></li></ul>
-        </article>
-        <article class="card" role="tabpanel" id="p-models" aria-labelledby="t-models" hidden>
-          <div class="ico"><svg><use href="#i-plug"/></svg></div>
-          <h3>Models and tools</h3>
-          <p>Connect the model providers you already use, cloud or local, and pick one default for new agents. Tools come from the tool servers you register.</p>
-          <ul><li>Local models for private installs</li><li>Prompt caching where the provider supports it</li></ul>
-        </article>
-        <article class="card" role="tabpanel" id="p-quota" aria-labelledby="t-quota" hidden>
-          <div class="ico"><svg><use href="#i-gauge"/></svg></div>
-          <h3>Quotas, usage and cost</h3>
-          <p>Monthly token quotas per person, team and department, with requests to raise them, plus usage analytics, cost estimates and an admin dashboard.</p>
-        </article>
-        <article class="card" role="tabpanel" id="p-audit" aria-labelledby="t-audit" hidden>
-          <div class="ico"><svg><use href="#i-eye"/></svg></div>
-          <h3>Audit and sandboxes</h3>
-          <p>An append-only audit of changes to people, roles and settings, and of tool approvals. Experimental sandboxes for running isolated jobs.</p>
-          <ul><li>Sandboxes <span class="pill preview">Preview</span></li><li>Tool-call audit and export to your security monitoring <span class="pill soon">Coming</span></li></ul>
-        </article>
-      </div>
-    </div>
-  </div>
+<section class="reach reach-right " id="product" aria-labelledby="product-title" data-river="0.24" data-icons="ai" style="--icons:1">
+  <div class="words" data-quiet><h2 id="product-title">One workspace for everyone around an agent</h2><ul class="facts"><li><h3>People who use agents</h3><p>Open Chat, pick an agent and ask. The agent searches the company memory you may read, so it starts from what the company already knows.</p></li><li><h3>People who build them</h3><p>Describe an agent in Studio. Skanyxx opens a pull request in your agent repository, a supervisor merges it, and the agent goes live on kagent.</p></li><li><h3>People who answer for them</h3><p>Set roles, teams and quotas, choose which tools ask a person first, and read the audit of what changed and which tools were called.</p></li></ul></div>
 </section>
-
-<!-- Governance -->
-<section id="governance">
-  <div class="wrap">
-    <p class="kicker">Orchestration</p>
-    <h2>kagent runs each agent.<br>Skanyxx orchestrates all of them.</h2>
-    <p class="sub">kagent is an excellent engine for running an agent. Running many of them for a whole company takes more: one catalogue, one memory, and rules for who may use what. Skanyxx answers five questions for every agent in the fleet.</p>
-    <div class="govern">
-      <div class="qa">
-        <div class="reveal"><b>Who</b><span>Who may see, use, build, change and approve each agent, by person, team or department. <span class="pill soon">Coming</span></span></div>
-        <div class="reveal"><b>What</b><span>Which tools each person may have an agent call, through one tool gateway. <span class="pill soon">Coming</span></span></div>
-        <div class="reveal"><b>Where</b><span>Which company systems an agent may reach. Outbound traffic is denied by default today; admin-managed grants are next. <span class="pill soon">Coming</span></span></div>
-        <div class="reveal"><b>How much</b><span>Token quotas by person, team and department, with usage and cost estimates by agent and model.</span></div>
-        <div class="reveal"><b>What happened</b><span>An audit of admin changes and tool approvals today. Tool-call audit and retention policies for conversations are next. <span class="pill soon">Coming</span></span></div>
-      </div>
-      <pre class="policy reveal" aria-label="Example access policy"><span class="c"># Example access policy (illustrative, coming)</span>
-<span class="k">admin-group</span>: <span class="s">finance-admins</span>
-  <span class="k">scope</span>: department/<span class="s">finance</span>
-  <span class="k">domains</span>: [people, agents, tools, budgets]
-
-<span class="k">agent</span>: <span class="s">billing-assistant</span>
-  <span class="k">owner-team</span>: <span class="s">billing</span>
-  <span class="k">use</span>: [team/billing, group/<span class="s">finance-ops</span>]
-
-<span class="k">tool</span>: <span class="s">billing.refund</span>
-  <span class="k">call</span>: [team/billing]
-  <span class="k">approval</span>: group/<span class="s">finance-approvers</span>
-  <span class="k">deadline</span>: <span class="d">4h</span>          <span class="c"># unanswered → rejected</span>
-
-<span class="k">default</span>: <span class="d">deny</span></pre>
-    </div>
-  </div>
+<section class="reach reach-left " id="models" aria-labelledby="models-title" data-river="0.72" data-icons="claude googlegemini" style="--icons:2">
+  <div class="words" data-quiet><h2 id="models-title">Bring the models you already use</h2>
+    <p class="intro">Connect OpenAI, Anthropic, Azure OpenAI, Gemini, Amazon Bedrock, Mistral and others on your own accounts, or run models yourself with Ollama. Choose one default for new agents. A stored key is never shown again.</p>
+    
+    <p><a class="more" href="/modules/runtime/">How models are set up <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
 </section>
-
-<!-- Architecture -->
-<section id="architecture">
-  <div class="wrap">
-    <p class="kicker">Architecture</p>
-    <h2>Three planes, inside your cluster</h2>
-    <p class="sub">Skanyxx orchestrates the agents and keeps the company's memory. kagent runs them, and idle agents hold no compute, so the fleet grows with the company.</p>
-    <div class="arch reveal">
-      <svg viewBox="0 0 1100 360" role="img" aria-label="Skanyxx architecture: people use Skanyxx; Skanyxx orchestrates agents on kagent through a signed gate; agents reach memory and tools only through governed paths">
-        <defs>
-          <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
-          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a80b8"/></marker>
-        </defs>
-        <g font-family="Inter, Arial, sans-serif" font-size="14" fill="#f4f2fb">
-          <rect x="10" y="130" width="150" height="100" rx="14" fill="#151125" stroke="rgba(255,255,255,.14)"/>
-          <text x="85" y="170" text-anchor="middle" font-weight="700">People</text>
-          <text x="85" y="192" text-anchor="middle" font-size="12" fill="#a9a3c2">Browser · Desktop app</text>
-
-          <rect x="220" y="60" width="270" height="240" rx="18" fill="rgba(124,108,255,.12)" stroke="url(#g1)" stroke-width="1.5"/>
-          <text x="355" y="92" text-anchor="middle" font-weight="800" font-size="17">Skanyxx</text>
-          <text x="355" y="112" text-anchor="middle" font-size="12" fill="#c9bdff">agent orchestration + company memory</text>
-          <g font-size="12.5" fill="#d9d3ef">
-            <text x="245" y="146">• Agent catalogue and lifecycle</text>
-            <text x="245" y="170">• Workflows, schedules, pipelines</text>
-            <text x="245" y="194">• Company memory bank</text>
-            <text x="245" y="218">• Studio: agents as pull requests</text>
-            <text x="245" y="242">• Access, approvals, audit</text>
-            <text x="245" y="266">• Usage and cost</text>
-          </g>
-
-          <rect x="550" y="60" width="250" height="240" rx="18" fill="#151125" stroke="rgba(255,255,255,.14)"/>
-          <text x="675" y="92" text-anchor="middle" font-weight="800" font-size="17">kagent</text>
-          <text x="675" y="112" text-anchor="middle" font-size="12" fill="#a9a3c2">agent engine</text>
-          <g font-size="12.5" fill="#d9d3ef">
-            <text x="572" y="146">• Agents and templates</text>
-            <text x="572" y="170">• Sessions and schedules</text>
-            <text x="572" y="194">• Models, tool servers</text>
-          </g>
-          <rect x="570" y="214" width="210" height="70" rx="12" fill="rgba(56,217,192,.08)" stroke="rgba(56,217,192,.5)"/>
-          <text x="675" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#38d9c0">Agent runtime</text>
-          <text x="675" y="264" text-anchor="middle" font-size="11.5" fill="#a9a3c2">runs the agents</text>
-
-          <rect x="860" y="60" width="230" height="105" rx="14" fill="#151125" stroke="rgba(255,255,255,.14)"/>
-          <text x="975" y="96" text-anchor="middle" font-weight="700">Models</text>
-          <text x="975" y="118" text-anchor="middle" font-size="12" fill="#a9a3c2">your provider accounts</text>
-          <text x="975" y="136" text-anchor="middle" font-size="12" fill="#a9a3c2">or local models</text>
-
-          <rect x="860" y="195" width="230" height="105" rx="14" fill="#151125" stroke="rgba(255,255,255,.14)"/>
-          <text x="975" y="231" text-anchor="middle" font-weight="700">Company systems</text>
-          <text x="975" y="253" text-anchor="middle" font-size="12" fill="#a9a3c2">tools, APIs, data</text>
-          <text x="975" y="271" text-anchor="middle" font-size="12" fill="#a9a3c2">reached only when granted</text>
-
-          <g stroke="#8a80b8" stroke-width="1.6" fill="none" marker-end="url(#ar)">
-            <path d="M160 180H216"/>
-            <path d="M490 150H546"/>
-            <path d="M800 112H856"/>
-            <path d="M800 248H856"/>
-            <path d="M570 270C520 330 420 330 410 304" stroke-dasharray="5 5"/>
-          </g>
-          <text x="518" y="140" text-anchor="middle" font-size="11" fill="#a9a3c2">signed</text>
-          <text x="828" y="104" text-anchor="middle" font-size="11" fill="#a9a3c2">egress</text>
-          <text x="828" y="240" text-anchor="middle" font-size="11" fill="#a9a3c2">egress</text>
-          <text x="500" y="345" text-anchor="middle" font-size="11" fill="#a9a3c2">memory, per-agent secret</text>
-        </g>
-      </svg>
-    </div>
-  </div>
+<section class="reach reach-right reach-long " id="memory" aria-labelledby="memory-title" data-river="0.27" data-icons="rag database document" style="--icons:3">
+  <div class="words" data-quiet><h2 id="memory-title">One memory, shared by people and agents</h2>
+    <p class="intro">The Library keeps what your company knows as small cards: what was decided and why. Upload documents and their text becomes searchable. When an agent gets something wrong, a correction teaches it.</p>
+    <ul class="points"><li>A card belongs to you, a team, a department or the company.</li><li>An agent searches only what the person who asked may read.</li><li>Every edit saves a new version.</li></ul>
+    <p><a class="more" href="/modules/memory/">How memory works <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
 </section>
-
-<!-- Security -->
-<section id="security">
-  <div class="wrap">
-    <p class="kicker">Security and deployment</p>
-    <h2>Your agents, inside your boundaries</h2>
-    <p class="sub">Skanyxx runs in your own infrastructure. People, knowledge and conversations stay there, agents reach only what you allow, and nothing is sent to us.</p>
-    <div class="sec">
-      <div class="reveal"><svg><use href="#i-server"/></svg><div><h4>Your cluster, your data</h4><p>People, knowledge, conversations and audit stay inside your own environment.</p></div></div>
-      <div class="reveal"><svg><use href="#i-key"/></svg><div><h4>Signed calls to the engine</h4><p>A gate in front of kagent admits only Skanyxx, with a short-lived signed token that names the person behind every call.</p></div></div>
-      <div class="reveal"><svg><use href="#i-box"/></svg><div><h4>Agents reach only what you allow</h4><p>Outbound traffic from agents is denied by default, and credentials are injected at egress, never handed to the agent.</p></div></div>
-      <div class="reveal"><svg><use href="#i-net"/></svg><div><h4>Default-deny network</h4><p>The install starts with nothing allowed. Every path between Skanyxx, the agent engine, company data and agents is an explicit rule.</p></div></div>
-      <div class="reveal"><svg><use href="#i-lock"/></svg><div><h4>Secrets are write-only</h4><p>Model keys and tokens never appear in responses, logs, audit rows or the UI. Shared conversations hide credentials.</p></div></div>
-      <div class="reveal"><svg><use href="#i-file"/></svg><div><h4>Offline licence</h4><p>The licence is a signed file, verified locally. Skanyxx never phones home and keeps running if the licence lapses.</p></div></div>
-    </div>
-    <div id="deploy" class="subhead">
-      <h3>Where it runs</h3>
-      <p>A single package for your Kubernetes cluster. Use the services bundled with it, or connect the ones your platform team already operates.</p>
-    </div>
-    <div class="deploy">
-      <article class="card reveal"><div class="ico"><svg><use href="#i-box"/></svg></div><h3>In your cluster</h3><p>Skanyxx, kagent and everything they need, installed and upgraded together, in your cloud or your data centre.</p></article>
-      <article class="card reveal"><div class="ico"><svg><use href="#i-plug"/></svg></div><h3>With your existing kagent</h3><p>Already run kagent? Connect Skanyxx to it and orchestrate the agents you have.</p></article>
-      <article class="card reveal"><div class="ico"><svg><use href="#i-desktop"/></svg></div><h3>Browser and desktop</h3><p>People open one company address in the browser, or in the desktop app. <span class="pill soon">Coming</span></p></article>
-    </div>
-    <p class="addons" style="margin-top:22px"><b>On the roadmap for regulated installs:</b> backups with tested restore, air-gapped bundle, high availability.</p>
-  </div>
+<section class="reach reach-left reach-long " id="studio" aria-labelledby="studio-title" data-river="0.73" data-icons="git go csharp dotnet" style="--icons:4">
+  <div class="words" data-quiet><h2 id="studio-title">Agents as pull requests</h2>
+    <p class="intro">Describe what an agent does, what it knows and what it may do. Studio keeps its agents in a Git repository, so each change made there shows its deployment status and, if you add them, the results of your checks.</p>
+    <ul class="points"><li>Start from a template, or describe the agent in words.</li><li>Reviewers see the files and any checks before they merge.</li><li>Chat with a preview before the agent goes live.</li></ul>
+    <p><a class="more" href="/modules/agents/">How agents are built <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
 </section>
-
-<!-- Editions -->
-<section id="editions">
-  <div class="wrap center">
-    <p class="kicker">Editions</p>
-    <h2>Start with chat. Grow into governance.</h2>
-    <p class="sub">Licensed per install, with creator seats for the people who build and user seats for the people who chat.</p>
-    <div class="editions" style="text-align:left">
-      <div class="ed reveal">
-        <span class="tag">Base</span>
-        <h3>Work with agents</h3>
-        <p class="for">For teams that want governed agents and shared knowledge from day one.</p>
-        <ul>
-          <li>Chat with agents</li>
-          <li>Company memory and Library</li>
-          <li>Document search and reading</li>
-          <li>Agents, models and tool servers</li>
-          <li>Roles, teams and departments</li>
-        </ul>
-        <a href="#contact" class="btn btn-ghost">Talk to us</a>
-      </div>
-      <div class="ed reveal">
-        <span class="tag">Business</span>
-        <h3>Build agents at scale</h3>
-        <p class="for">For companies where many teams build and run their own agents.</p>
-        <ul>
-          <li class="plus">Everything in Base, plus</li>
-          <li>Studio: agents as pull requests with CI</li>
-          <li>Templates and plugins</li>
-          <li>Workflows and schedules</li>
-          <li>Ticket pipelines</li>
-          <li>Quotas, analytics and cost</li>
-        </ul>
-        <a href="#contact" class="btn btn-ghost">Talk to us</a>
-      </div>
-      <div class="ed hl reveal">
-        <span class="tag">Enterprise <span class="pill soon">Coming</span></span>
-        <h3>Govern everything</h3>
-        <p class="for">For regulated and closed companies that must prove who did what.</p>
-        <ul>
-          <li class="plus">Everything in Business, plus</li>
-          <li>Admin groups and custom roles</li>
-          <li>Tool gateway with per-person tool access</li>
-          <li>Approval routing and audit export</li>
-          <li>Retention and erasure policies</li>
-          <li>Backups, air-gapped install, high availability</li>
-        </ul>
-        <a href="#contact" class="btn btn-primary">Book a demo</a>
-      </div>
-    </div>
-    <p class="addons"><b>Add-ons:</b> media tools (image and audio) · Cloud tools catalog · Sandboxes <span class="pill preview">Preview</span> · Messaging and email channels <span class="pill soon">Coming</span> · Desktop app <span class="pill soon">Coming</span></p>
-  </div>
+<section class="reach reach-right reach-long " id="tickets" aria-labelledby="tickets-title" data-river="0.27" data-icons="python typescript java rust" style="--icons:4">
+  <div class="words" data-quiet><h2 id="tickets-title">From a ticket to a reviewed change</h2>
+    <p class="intro">Tickets takes work from Jira, Monday or a local file through the stages you choose: plan, code, QA, review, deploy and test. An agent does each stage, and people decide at the gates.</p>
+    <ul class="points"><li>Approve the plan before any code is written.</li><li>With the Cloud tools add-on, a failed CI check goes back to the coding agent with the end of the log.</li><li>Review rules make your standards part of every review.</li></ul>
+    <p><a class="more" href="/modules/tickets/">How ticket runs work <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
 </section>
+<section class="reach-flow" id="workflows" aria-labelledby="workflows-title" data-river="0.82">
+  <div class="wrap"><div class="words" data-quiet><h2 id="workflows-title">Light moves on when a person says yes</h2><p class="intro">Build a flow from agents, memory searches, branches, approvals and other flows, and watch it live. This one is an example. It waits for your decision.</p><p><a class="more" href="/modules/workflows/">What a flow can do <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div></div>
+  <section class="flow" id="flow" data-quiet aria-label="Example of a flow run">
+<div class="flow-strip">
+  <p><strong>Release check</strong> <span>example run</span></p>
+  <p>Steps finished <b data-finished>3 of 6</b></p>
+  <p>Waiting decisions <b data-waiting>1</b></p>
+  <p class="flow-status" data-status data-state="waiting">Waiting for a person</p>
+  <div class="flow-tools"><button type="button" data-again hidden>Run it again</button></div>
+</div>
+<div class="flow-view">
+  <canvas aria-hidden="true"></canvas>
+  <div class="stage">
+    <svg class="links links-wide" viewBox="0 0 1360 420" aria-hidden="true">
+<path data-link="start-memory" data-state="done" d="M92 210C112 210 112 210 132 210"/>
+<path data-link="memory-review" data-state="done" d="M308 210C328 210 328 210 348 210"/>
+<path data-link="review-branch" data-state="done" d="M524 210C544 210 544 210 564 210"/>
+<path data-link="branch-approval" data-state="done" d="M718 210C762 210 762 92 806 92"/>
+<path data-link="branch-note" data-state="dim" d="M718 210C762 210 762 325 806 325"/>
+<path data-link="approval-join" data-state="idle" d="M1000 92C1013 92 1013 210 1026 210"/>
+<path data-link="note-join" data-state="dim" d="M1000 325C1013 325 1013 210 1026 210"/>
+<path data-link="join-notes" data-state="idle" d="M1026 210C1044 210 1044 162 1062 162"/>
+<path data-link="join-rollback" data-state="idle" d="M1026 210C1044 210 1044 258 1062 258"/>
+<path data-link="notes-report" data-state="idle" d="M1230 162C1246 162 1246 210 1262 210"/>
+<path data-link="rollback-report" data-state="idle" d="M1230 258C1246 258 1246 210 1262 210"/>
+<circle class="join" cx="1026" cy="210" r="4"/>
+</svg><svg class="links links-tall" viewBox="0 0 360 852" aria-hidden="true">
+<path data-link="start-memory" data-state="done" d="M180 40C180 57 180 57 180 74"/>
+<path data-link="memory-review" data-state="done" d="M180 154C180 171 180 171 180 188"/>
+<path data-link="review-branch" data-state="done" d="M180 268C180 285 180 285 180 302"/>
+<path data-link="branch-approval" data-state="done" d="M180 382C180 408 104 408 104 434"/>
+<path data-link="branch-note" data-state="dim" d="M180 382C180 408 291 408 291 434"/>
+<path data-link="approval-join" data-state="idle" d="M104 566C104 580 180 580 180 594"/>
+<path data-link="note-join" data-state="dim" d="M291 530C291 562 180 562 180 594"/>
+<path data-link="join-notes" data-state="idle" d="M180 594C180 623 93 623 93 652"/>
+<path data-link="join-rollback" data-state="idle" d="M180 594C180 623 267 623 267 652"/>
+<path data-link="notes-report" data-state="idle" d="M93 732C93 757 180 757 180 782"/>
+<path data-link="rollback-report" data-state="idle" d="M267 732C267 757 180 757 180 782"/>
+<circle class="join" cx="180" cy="594" r="4"/>
+</svg>
+    <div class="zone" style="--wx:1048;--wy:90;--ww:196;--wh:222;--tx:0;--ty:620;--tw:360;--th:126" aria-hidden="true"><span>Sub-flow · Rollout</span></div>
+    <span class="link-label" data-label="branch-approval" data-state="done" style="--wx:762;--wy:151;--tx:120;--ty:408" aria-hidden="true">RISKY</span><span class="link-label" data-label="branch-note" data-state="dim" style="--wx:762;--wy:267;--tx:272;--ty:408" aria-hidden="true">Otherwise</span>
+    <ol><li class="node kind-start" data-node="start" data-state="succeeded" style="--wx:0;--wy:188;--ww:92;--wh:44;--tx:134;--ty:0;--tw:92;--th:40">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+<span class="node-body"><strong>Start</strong></span>
 
-<!-- FAQ -->
-<section id="faq">
-  <div class="wrap">
-    <div class="center">
-      <p class="kicker">FAQ</p>
-      <h2>Questions security and IT ask first</h2>
-    </div>
-    <div class="faq">
-      <details><summary>Does any of our data leave our network?</summary><p>No. Skanyxx, kagent and all company data stay inside your environment. Models are called on your own provider accounts, or run locally. The licence is checked offline.</p></details>
-      <details><summary>Where does Skanyxx run?</summary><p>In your own cloud or data centre, on the container platform your IT already runs. It ships as one package, and your platform team chooses whether to use the bundled services or connect its own.</p></details>
-      <details><summary>Which models can we use?</summary><p>The major cloud model providers and local models. Several models can be configured, with one default for new agents, and they are called on your own accounts.</p></details>
-      <details><summary>We already run kagent. Can we keep it?</summary><p>Yes. Skanyxx connects to the kagent you already operate and orchestrates the agents there. Securing that kagent stays with your team.</p></details>
-      <details><summary>Is Skanyxx open source?</summary><p>kagent is open source, and Skanyxx is the licensed product on top. Your licence is a signed file with your edition, seats and add-ons.</p></details>
-    </div>
-  </div>
-</section>
+</li><li class="node kind-memory" data-node="memory" data-state="succeeded" style="--wx:132;--wy:167;--ww:176;--wh:86;--tx:86;--ty:74;--tw:188;--th:80">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+<span class="node-body"><strong>Find the release rules</strong><span class="node-sub">Search memory</span><span class="node-word" data-word>Found 3 cards</span></span>
 
-<!-- CTA -->
-<div class="wrap" id="contact">
-  <div class="cta-band reveal">
-    <p class="kicker">Get started</p>
-    <h2>See Skanyxx on your own use case</h2>
-    <p class="sub" style="margin:0 auto">A walkthrough of agents, company memory, approvals and audit, built around how your company works.</p>
-    <div class="cta-row">
-      <a href="mailto:support@skanyxx.com?subject=Skanyxx%20demo" class="btn btn-primary">Book a demo</a>
-      <a href="#editions" class="btn btn-ghost">Compare editions</a>
-    </div>
+</li><li class="node kind-agent" data-node="review" data-state="succeeded" style="--wx:348;--wy:167;--ww:176;--wh:86;--tx:86;--ty:188;--tw:188;--th:80">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></span>
+<span class="node-body"><strong>Review the changes</strong><span class="node-sub">release-reviewer</span><span class="node-word" data-word>Succeeded</span></span>
+
+</li><li class="node kind-branch" data-node="branch" data-state="succeeded" style="--wx:564;--wy:167;--ww:154;--wh:86;--tx:86;--ty:302;--tw:188;--th:80">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></svg></span>
+<span class="node-body"><strong>How risky is it?</strong><span class="node-sub">2 cases</span><span class="node-word" data-word>Took RISKY</span></span>
+
+</li><li class="node kind-approval" data-node="approval" data-state="waiting" style="--wx:806;--wy:26;--ww:194;--wh:132;--tx:0;--ty:434;--tw:208;--th:132">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
+<span class="node-body"><strong>Release sign-off</strong><span class="node-sub">A supervisor decides</span><span class="node-word" data-word>Waiting</span></span>
+<span class="node-decide" hidden><button type="button" data-decide="approve">Approve</button><button type="button" data-decide="reject">Reject</button></span>
+</li><li class="node kind-agent" data-node="note" data-state="not-taken" style="--wx:806;--wy:282;--ww:194;--wh:86;--tx:222;--ty:434;--tw:138;--th:96">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></span>
+<span class="node-body"><strong>Log a small change</strong><span class="node-sub">log-keeper</span><span class="node-word" data-word>Not taken</span></span>
+
+</li><li class="node kind-agent" data-node="notes" data-state="pending" style="--wx:1062;--wy:122;--ww:168;--wh:80;--tx:12;--ty:652;--tw:162;--th:80">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></span>
+<span class="node-body"><strong>Write the notes</strong><span class="node-sub">release-writer</span><span class="node-word" data-word>Pending</span></span>
+
+</li><li class="node kind-agent" data-node="rollback" data-state="pending" style="--wx:1062;--wy:218;--ww:168;--wh:80;--tx:186;--ty:652;--tw:162;--th:80">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></span>
+<span class="node-body"><strong>Check rollback</strong><span class="node-sub">platform-helper</span><span class="node-word" data-word>Pending</span></span>
+
+</li><li class="node kind-output" data-node="report" data-state="pending" style="--wx:1262;--wy:174;--ww:98;--wh:72;--tx:116;--ty:782;--tw:128;--th:64">
+<span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
+<span class="node-body"><strong>Report</strong><span class="node-sub">PDF</span><span class="node-word" data-word>Pending</span></span>
+
+</li></ol>
   </div>
 </div>
-</main>
+</section>
+  
+</section>
+<section class="reach reach-left reach-tall" id="architecture" aria-labelledby="architecture-title" data-river="0.74" data-icons="kubernetes containers" style="--icons:2">
+  <div class="words" data-quiet><h2 id="architecture-title">Three planes, on your side</h2>
+    <p class="intro">Skanyxx is the workspace, kagent is the engine, and memory belongs to the company. Each does its own job, so you can change an agent without losing what it learned from.</p>
+    <ul class="facts"><li><h3>Skanyxx <span class="mono">The workspace</span></h3><p>People, teams and roles. Chat, Studio and workflows. Access, approvals, quotas and audit. This is what people open in the browser.</p></li><li><h3>kagent <span class="mono">The engine</span></h3><p>Runs each agent: its model, its prompt and its tools. It is open source. With the bundled kagent, a gate in front of it lets only signed calls through.</p></li><li><h3>Company memory <span class="mono">The knowledge</span></h3><p>Small cards that say what and why, with a scope from personal to company. Agents search it on behalf of the person who asked.</p></li></ul>
+    <h3 class="sub" id="deploy">Where it runs</h3>
+    <p>One package for your Kubernetes cluster. Use the services bundled with it, or connect the ones your platform team already operates. People open one company address in the browser.</p>
+    <ul class="facts"><li><h3>In your cluster</h3><p>Skanyxx, kagent and their stores in one package, after a one-time cluster setup, in your cloud or your data centre. Needs Kubernetes 1.35 or later.</p></li><li><h3>With your existing kagent</h3><p>Already run kagent 1.0.1 or a 1.1 release? Connect Skanyxx to it. Securing that kagent stays with your team.</p></li><li><h3>On one Linux machine</h3><p>No Kubernetes yet? An appliance installs the same product on a single machine. It needs internet access and has no backups yet.</p></li></ul>
+    <p class="note">Optional backups, with a tested restore, cover the bundled stores in a cluster. On the roadmap for regulated installs: air-gapped bundle, high availability.</p></div>
+</section>
+<section class="reach reach-right " id="governance" aria-labelledby="governance-title" data-river="0.22" data-icons="key gauge" style="--icons:2">
+  <div class="words" data-quiet><h2 id="governance-title">Five questions, answered for every agent</h2>
+    <p class="intro">kagent runs each agent. Skanyxx keeps these answers for all of them in one place.</p>
+    <dl class="questions"><div><dt>Who</dt><dd>Who may see, use and change each agent, by person, team, department or role. An install starts open to everyone signed in. Strict access, where nothing is allowed without a grant or an owner team, is a setting.</dd></div><div><dt>What</dt><dd>Which tools each person may have an agent call, checked by one tool gateway for the tool servers you add.</dd></div><div><dt>Where <span class="tag">Coming</span></dt><dd>Which company systems an agent may reach. Outbound traffic is denied by default. Grants managed by an admin come next.</dd></div><div><dt>How much</dt><dd>Token quotas by person, team and department, with usage and cost estimates by agent and model.</dd></div><div><dt>What happened</dt><dd>An append-only audit of admin changes, tool approvals and tool calls through the gateway, with CSV and JSON export.</dd></div></dl></div>
+</section>
+<section class="reach reach-left " id="security" aria-labelledby="security-title" data-river="0.78" data-icons="lock shield" style="--icons:2">
+  <div class="words" data-quiet><h2 id="security-title">Your agents, inside your boundaries</h2>
+    <p class="intro">Skanyxx runs in your own infrastructure. People, knowledge and conversations are stored there, and nothing is sent to us. Text goes out only to the services you connect, such as a cloud model.</p>
+    <ul class="facts"><li><h3>Your cluster, your data</h3><p>People, knowledge, conversations and audit are stored in your own environment.</p></li><li><h3>Signed calls to the engine</h3><p>A gate in front of the bundled kagent lets only signed calls through. Calls from Skanyxx carry a short-lived token that names the person, or the Skanyxx service that works for them.</p></li><li><h3>Agents reach only what you allow</h3><p>Outbound traffic from agents is denied by default. Credentials are added on the way out and never handed to the agent.</p></li><li><h3>Default-deny network</h3><p>The install&#39;s network rules deny traffic by default. The paths between Skanyxx, the agent engine, company data and agents are explicit rules.</p></li><li><h3>Secrets are write-only</h3><p>Model and tool server keys are never shown again after you save them, and never written to logs or the audit. Shared conversations mask text that looks like a key, token or password.</p></li><li><h3>Offline licence</h3><p>The licence is a signed file, checked locally. Skanyxx never phones home. If the licence lapses, it keeps running: 30 days as licensed, then as Base without add-ons.</p></li></ul></div>
+</section>
+<section class="reach reach-right reach-wide " id="modules" aria-labelledby="modules-title" data-river="0.17" data-icons="chat card branch approval" style="--icons:4">
+  <div class="words" data-quiet><h2 id="modules-title">Every module, and what it is for</h2>
+    <p><a class="more" href="/modules/">See all 17 modules <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    <div class="group">
+  <div class="group-head"><h3>Work</h3><p>Where people talk to agents and put them to work.</p></div>
+  <ul class="cells cells-link"><li><a href="/modules/chat/"><strong>Chat</strong><span>Talk to your company&#39;s agents and pick up where you left off.</span></a></li><li><a href="/modules/workflows/"><strong>Workflows</strong><span>Connect agents, memory and people into one flow you can watch.</span></a></li><li><a href="/modules/tickets/"><strong>Tickets</strong><span>Take a ticket from your tracker to a reviewed change.</span></a></li></ul>
+</div><div class="group">
+  <div class="group-head"><h3>Agents</h3><p>Where agents are made, equipped and run.</p></div>
+  <ul class="cells cells-link"><li><a href="/modules/agents/"><strong>Agents</strong><span>Build agents in a form, and review proposals before they go live.</span></a></li><li><a href="/modules/deep-agents/"><strong>Deep and team agents</strong><span>Agents that plan long tasks and ask other agents for help.</span></a></li><li><a href="/modules/schedules/"><strong>Schedules</strong><span>Run an agent on a schedule, within your quota.</span></a></li><li><a href="/modules/bots/"><strong>Bots</strong> <span class="tag">Add-on</span><span>Bring your agents into Telegram, Slack and Microsoft Teams.</span></a></li></ul>
+</div><div class="group">
+  <div class="group-head"><h3>Knowledge</h3><p>What the company knows, kept where its agents can search it.</p></div>
+  <ul class="cells cells-link"><li><a href="/modules/memory/"><strong>Memory</strong><span>One memory for the whole company, shared by people and agents.</span></a></li><li><a href="/modules/chat-context/"><strong>Chat context</strong><span>New chats can start from what is already known.</span></a></li><li><a href="/modules/data-tools/"><strong>Data tools</strong> <span class="tag">Add-on</span><span>Make photos, scans and recordings useful to search and to agents.</span></a></li></ul>
+</div><div class="group">
+  <div class="group-head"><h3>Govern</h3><p>Who may do what, and the record it leaves.</p></div>
+  <ul class="cells cells-link"><li><a href="/modules/identity/"><strong>Identity</strong><span>Decide who may do what, and see who did it.</span></a></li><li><a href="/modules/quotas/"><strong>Token quotas</strong><span>Keep model spending under control, fairly and in the open.</span></a></li><li><a href="/modules/tool-servers/"><strong>Tool Servers</strong><span>Give agents tools, and check the calls they make.</span></a></li></ul>
+</div><div class="group">
+  <div class="group-head"><h3>Operate</h3><p>What keeps the whole fleet running.</p></div>
+  <ul class="cells cells-link"><li><a href="/modules/analytics/"><strong>Dashboard and analytics</strong><span>See what your agents do, what they use and what needs you.</span></a></li><li><a href="/modules/cloud/"><strong>Cloud</strong> <span class="tag">Add-on</span><span>See your clusters and pipelines next to your agents.</span></a></li><li><a href="/modules/runtime/"><strong>Runtime</strong><span>Choose the models your agents run on.</span></a></li><li><a href="/modules/sandboxes/"><strong>Sandboxes</strong> <span class="tag">Experimental</span><span>Run a container in isolation, for as long as you need it.</span></a></li></ul>
+</div></div>
+</section>
 
-<footer>
-  <div class="wrap foot">
-    <a href="#top" class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#151125" stroke="rgba(255,255,255,.12)"/><text x="32" y="45" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="800" fill="#7c6cff" text-anchor="middle">S</text><circle cx="32" cy="12" r="4.5" fill="#7c6cff"/></svg>SKANYXX</a>
-    <nav>
-      <a href="#product">Product</a>
-      <a href="#governance">Orchestration</a>
-      <a href="#security">Security</a>
-      <a href="#editions">Editions</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <span>© 2026 Skanyxx. Built on <a href="https://kagent.dev" rel="noopener">kagent</a>.</span>
+<section class="reach reach-right " id="faq" aria-labelledby="faq-title" data-river="0.22" data-icons="question" style="--icons:1">
+  <div class="words" data-quiet><h2 id="faq-title">Questions security and IT ask first</h2>
+    <div class="answers"><details><summary>Does any of our data leave our network?</summary><p>Nothing is sent to us. Skanyxx, kagent and your data stay in your environment. Text goes out only to the services you connect, such as a cloud model or a messenger. With local models and no such services, it stays inside. The licence is checked offline.</p></details><details><summary>Where does Skanyxx run?</summary><p>In your own cloud or data centre, on your Kubernetes cluster, or on one Linux machine. It ships as one package, and your platform team chooses whether to use the bundled services or connect its own.</p></details><details><summary>Which models can we use?</summary><p>The major cloud model providers and local models. Several models can be configured, with one default for new agents, and they are called on your own accounts.</p></details><details><summary>We already run kagent. Can we keep it?</summary><p>Yes. Skanyxx connects to the kagent you already operate and orchestrates the agents there. Securing that kagent stays with your team.</p></details><details><summary>Is Skanyxx open source?</summary><p>kagent is open source, and Skanyxx is the licensed product on top. Your licence is a signed file with your edition, seats and add-ons.</p></details></div></div>
+</section>
+<section class="reach reach-left reach-wide " id="editions" aria-labelledby="editions-title" data-river="0.83" data-icons="licence" style="--icons:1">
+  <div class="words" data-quiet><h2 id="editions-title">Start with chat. Grow into governance.</h2>
+    <p class="intro">Licensed per install, with creator seats for the people who build and user seats for the people who chat.</p>
+    <ul class="editions"><li class="edition">
+  <div><h3>Base</h3><p>For teams that want governed agents and shared knowledge from day one.</p></div>
+  <div><h4>Work with agents</h4><p>Chat with agents. Company memory and Library. Document search and reading. Agents, models and tool servers. Roles, teams and departments.</p>
+  </div>
+</li><li class="edition">
+  <div><h3>Business</h3><p>For companies where many teams build and run their own agents.</p></div>
+  <div><h4>Build agents at scale</h4><p>Everything in Base, plus: Studio: agents as pull requests with CI. Templates and plugins. Workflows and schedules. Ticket pipelines. Quotas, analytics and cost.</p>
+  </div>
+</li><li class="edition">
+  <div><h3>Enterprise <span class="tag">Coming</span></h3><p>For regulated and closed companies that must prove who did what.</p></div>
+  <div><h4>Govern everything</h4><p>Everything in Business, plus: Admin groups and custom roles. Tool gateway with per-person tool access. Approval routing and audit export. Retention and erasure policies. Backups, air-gapped install, high availability.</p>
+  <p class="note">Admin groups, the tool gateway, audit export by hand and backups are built. The rest is on its way.</p></div>
+</li></ul>
+    <h3 class="sub">Add-ons</h3>
+    <ul class="addons"><li>Media tools (image and audio)</li><li>Cloud tools catalog</li><li>Sandboxes <span class="tag">Experimental</span></li><li>Messaging channels (Telegram, Slack, Microsoft Teams)</li><li>Email channel <span class="tag">Coming</span></li><li>Desktop app <span class="tag">Coming</span></li></ul>
+    <p><a class="more" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Ask about editions <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
+</section>
+<div class="mouth" data-mouth aria-hidden="true"></div>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title" data-quiet>See it on <em>your own work.</em></h2>
+    <div data-quiet>
+      <p>We will walk you through agents, company memory, approvals and audit, built around how your company works.</p>
+      <a class="btn btn-lime" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a>
+      <p>Or write to <a href="mailto:support@skanyxx.com">support@skanyxx.com</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap" data-quiet>
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7H13.5a4.5 4.5 0 0 0 0 9h5a4.5 4.5 0 0 1 0 9H9"/><circle cx="25" cy="7" r="3.5"/><circle cx="7" cy="25" r="3.5"/></svg><span>Skanyxx</span></a>
+    <nav aria-label="Footer"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#contact">Contact</a></li></ul></nav>
+    <p>© 2026 Skanyxx. Built on <a href="https://kagent.dev" rel="noopener">kagent</a>. This site sets no cookies and loads nothing from other hosts.</p>
+    <p>Product names and logos on this site are trademarks of their owners. Showing them does not mean that they endorse Skanyxx.</p>
   </div>
 </footer>
-
-<script>
-  const toggle = document.querySelector('.menu-toggle');
-  const links = document.getElementById('nav-links');
-  toggle.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    links.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-  }));
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-  const tabs = [...document.querySelectorAll('.ptab-list [role="tab"]')];
-  const selectTab = (tab, focus) => {
-    tabs.forEach(t => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-    });
-    if (focus) { tab.focus(); tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => selectTab(t));
-    t.addEventListener('keydown', e => {
-      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (!step) return;
-      e.preventDefault();
-      selectTab(tabs[(i + step + tabs.length) % tabs.length], true);
-    });
-  });
-</script>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/flow.js" defer></script>
+<script type="module" src="/assets/js/river.js"></script>
 </body>
 </html>

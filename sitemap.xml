@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://skanyxx.com/</loc></url>
+  <url><loc>https://skanyxx.com/modules/</loc></url>
+  <url><loc>https://skanyxx.com/modules/chat/</loc></url>
+  <url><loc>https://skanyxx.com/modules/workflows/</loc></url>
+  <url><loc>https://skanyxx.com/modules/tickets/</loc></url>
+  <url><loc>https://skanyxx.com/modules/agents/</loc></url>
+  <url><loc>https://skanyxx.com/modules/deep-agents/</loc></url>
+  <url><loc>https://skanyxx.com/modules/schedules/</loc></url>
+  <url><loc>https://skanyxx.com/modules/bots/</loc></url>
+  <url><loc>https://skanyxx.com/modules/memory/</loc></url>
+  <url><loc>https://skanyxx.com/modules/chat-context/</loc></url>
+  <url><loc>https://skanyxx.com/modules/data-tools/</loc></url>
+  <url><loc>https://skanyxx.com/modules/identity/</loc></url>
+  <url><loc>https://skanyxx.com/modules/quotas/</loc></url>
+  <url><loc>https://skanyxx.com/modules/tool-servers/</loc></url>
+  <url><loc>https://skanyxx.com/modules/analytics/</loc></url>
+  <url><loc>https://skanyxx.com/modules/cloud/</loc></url>
+  <url><loc>https://skanyxx.com/modules/runtime/</loc></url>
+  <url><loc>https://skanyxx.com/modules/sandboxes/</loc></url>
+</urlset>

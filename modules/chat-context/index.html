@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat context | Skanyxx, the workspace for AI agents</title>
+<meta name="description" content="Chat context in Skanyxx. New chats can start from what is already known. Chat context looks for company cards and your earlier chats that match your first…">
+<link rel="canonical" href="https://skanyxx.com/modules/chat-context/">
+<meta property="og:url" content="https://skanyxx.com/modules/chat-context/">
+<meta property="og:site_name" content="Skanyxx">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chat context | Skanyxx, the workspace for AI agents">
+<meta property="og:description" content="Chat context in Skanyxx. New chats can start from what is already known. Chat context looks for company cards and your earlier chats that match your first…">
+<meta property="og:image" content="https://skanyxx.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Skanyxx: put agents to work, keep the last word.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Skanyxx","item":"https://skanyxx.com/"},{"@type":"ListItem","position":2,"name":"Modules","item":"https://skanyxx.com/modules/"},{"@type":"ListItem","position":3,"name":"Chat context","item":"https://skanyxx.com/modules/chat-context/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7H13.5a4.5 4.5 0 0 0 0 9h5a4.5 4.5 0 0 1 0 9H9"/><circle cx="25" cy="7" r="3.5"/><circle cx="7" cy="25" r="3.5"/></svg><span>Skanyxx</span></a>
+    <nav class="bar-links" aria-label="Main"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li></ul></nav>
+    
+    <a class="btn btn-line bar-demo" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a>
+    <details class="menu">
+      <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><span>Menu</span></summary>
+      <nav aria-label="Menu"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li><li><a href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a></li></ul></nav>
+    </details>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="page-top" style="--shift:96%"><div class="wrap page-head">
+  <p class="crumbs"><a href="/modules/">Modules</a> / Knowledge</p>
+  <h1>Chat context</h1>
+  <p class="tagline">New chats can start from what is already known.</p>
+  
+</div></div>
+<section class="wrap band split " aria-labelledby="problem-title">
+  <h2 id="problem-title">The problem</h2>
+  <p class="large">An agent that starts each chat with an empty head asks the same things again and misses what the company already decided. People paste the same background text again and again. The model is paid each time to answer the same question.</p>
+</section>
+<section class="wrap band split " aria-labelledby="purpose-title">
+  <h2 id="purpose-title">What it is for</h2>
+  <div><p class="large">Chat context looks for company cards and your earlier chats that match your first message, and sends them to the agent with it. You decide what goes along, and you can see what each answer was made of. If the same question was answered recently, the saved answer can come back without asking the model again.</p>
+  <p class="audience"><strong>Who it is for</strong> Everyone who uses Chat</p>
+  <dl class="terms"><div><dt>Employees</dt><dd>You explain the background less often.</dd></div><div><dt>Budget owners</dt><dd>A repeated question can be answered with no model tokens at all.</dd></div><div><dt>Careful users</dt><dd>You see what was sent with your question, and you can turn it off.</dd></div></dl></div>
+</section>
+
+
+<section class="wrap band" aria-labelledby="can-title">
+  <h2 id="can-title">What you can do</h2>
+  <ul class="cells cells-3"><li><h3>Bring in Library cards</h3><p>Cards that match your first message go with it, if both you and the agent may read them.</p></li><li><h3>Point to earlier chats</h3><p>The agent gets pointers to earlier chats on the same subject: title, agent, date and tickets.</p></li><li><h3>Choose what is sent</h3><p>Switch Library context and Earlier chats on or off for a new chat. Your choice becomes your default.</p></li><li><h3>See what an answer used</h3><p>Open the token count under an answer for tools, instructions, documents, Library cards and history.</p></li><li><h3>Reuse a saved answer</h3><p>A new chat with the same first question can be answered from a saved answer that uses no model tokens.</p></li><li><h3>Ask the model again</h3><p>One click asks the model instead and replaces the saved answer.</p></li></ul>
+</section>
+<section class="wrap band split " aria-labelledby="parts-title">
+  <h2 id="parts-title">Its parts</h2>
+  <dl class="terms"><div><dt>Library context</dt><dd>Sends matching company cards with a new chat.</dd></div><div><dt>Earlier chats</dt><dd>Sends pointers to your matching chats.</dd></div><div><dt>What the model read for this answer</dt><dd>The list of what the answer was made of, in tokens.</dd></div><div><dt>Ask the model again</dt><dd>Replaces a saved answer with a fresh one.</dd></div><div><dt>New chats send Library context</dt><dd>On your Account page: your default for the first switch.</dd></div><div><dt>New chats send earlier chats</dt><dd>On your Account page: your default for the second switch.</dd></div><div><dt>Show token breakdown under answers</dt><dd>On your Account page: shows or hides the line of token counts.</dd></div></dl>
+</section>
+<section class="wrap band split " aria-labelledby="inside-title">
+  <h2 id="inside-title">How it works inside</h2>
+  <ol class="inside"><li><h3>You ask in a new chat</h3><p>You type the first question. Two switches show what will go with it.</p></li><li><h3>Skanyxx looks for a saved answer</h3><p>If the same agent was asked the same thing in the last day, that answer can come back at once. An answer that used personal or team data comes back only to the person who asked.</p></li><li><h3>If not, it gathers context</h3><p>It finds company cards that fit your question, and your earlier chats on the same subject or ticket.</p></li><li><h3>The agent gets a short block</h3><p>The best matches go in front of your question, with a size limit so that they do not crowd it out.</p></li><li><h3>You see what was used</h3><p>A note under the answer names the cards and chats. The token count opens the full list.</p></li><li><h3>The chat joins the index</h3><p>Skanyxx keeps a title, keywords and tickets for this chat, so your next one can find it.</p></li></ol>
+</section>
+<section class="wrap band split " aria-labelledby="technologies-title">
+  <h2 id="technologies-title">Technologies</h2>
+  <dl class="terms"><div><dt>PostgreSQL</dt><dd>Stores the chat index and saved answers, and searches them by words.</dd></div><div><dt>Embeddings</dt><dd>Optional: recognise a question of yours that means the same in other words.</dd></div><div><dt>kagent</dt><dd>Keeps the conversations themselves. The index holds only short notes about them.</dd></div><div><dt>Quartz.NET</dt><dd>Clears out old saved answers in the background.</dd></div></dl>
+</section>
+<section class="wrap band split " aria-labelledby="use-title">
+  <h2 id="use-title">How to use it</h2>
+  <ol class="steps"><li>Open Chat and press New chat.</li><li>Under This chat also sends, leave Library context and Earlier chats on, or switch them off.</li><li>Ask your question.</li><li>Click the token count under the answer to see what the model read.</li><li>If the answer came from a saved one, press Ask the model again for a fresh answer.</li></ol>
+</section>
+<section class="wrap band split " aria-labelledby="limits-title">
+  <h2 id="limits-title">Good to know</h2>
+  <ul class="limits"><li>Cards and earlier chats are added only to the first message of a new chat. After that, the agent searches memory itself.</li><li>Earlier chats go in as pointers, not as the full conversation.</li><li>Saved answers last one day by default.</li><li>An answer that used personal or team data is served again only to the person who asked.</li><li>The token counts for most parts are estimates. The totals for input, cache and response come from the model.</li></ul>
+</section>
+<section class="wrap band related" aria-labelledby="related-title">
+  <h2 id="related-title">Works with</h2>
+  <nav class="map" aria-labelledby="related-title" style="--rows:3">
+  <p class="map-self"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><strong>Chat context</strong></p>
+  <svg viewBox="0 0 100 216" preserveAspectRatio="none" aria-hidden="true"><path d="M0 108C50 108 50 36 100 36"/><path d="M0 108C50 108 50 108 100 108"/><path d="M0 108C50 108 50 180 100 180"/></svg>
+  <ul><li><a href="/modules/chat/"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Chat</a></li><li><a href="/modules/memory/"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>Memory</a></li><li><a href="/modules/quotas/"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3z"/></svg></span>Token quotas</a></li></ul>
+</nav>
+</section>
+<nav class="wrap neighbours" aria-label="More modules"><a class="prev" href="/modules/memory/"><span>Previous</span>Memory</a><a class="next" href="/modules/data-tools/"><span>Next</span>Data tools</a></nav>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title" data-quiet>See it on <em>your own work.</em></h2>
+    <div data-quiet>
+      <p>We will walk you through agents, company memory, approvals and audit, built around how your company works.</p>
+      <a class="btn btn-lime" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a>
+      <p>Or write to <a href="mailto:support@skanyxx.com">support@skanyxx.com</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap" data-quiet>
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7H13.5a4.5 4.5 0 0 0 0 9h5a4.5 4.5 0 0 1 0 9H9"/><circle cx="25" cy="7" r="3.5"/><circle cx="7" cy="25" r="3.5"/></svg><span>Skanyxx</span></a>
+    <nav aria-label="Footer"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#contact">Contact</a></li></ul></nav>
+    <p>© 2026 Skanyxx. Built on <a href="https://kagent.dev" rel="noopener">kagent</a>. This site sets no cookies and loads nothing from other hosts.</p>
+    <p>Product names and logos on this site are trademarks of their owners. Showing them does not mean that they endorse Skanyxx.</p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

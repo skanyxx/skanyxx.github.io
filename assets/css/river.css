@@ -1,0 +1,64 @@
+/* The sky lies behind the page; the words lie straight on it */
+html { background: var(--ink); }
+body { background: none; }
+.sky { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+.motion { min-height: 2.6rem; padding: 0.3rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius); background: none; font-size: 0.9375rem; color: var(--muted); white-space: nowrap; }
+.motion:hover { border-color: var(--line-strong); color: var(--text); }
+.menu .motion { width: 100%; margin-top: 1.25rem; color: var(--text); }
+@media (max-width: 56rem) { .bar > .motion { display: none; } }
+.top { background: linear-gradient(rgb(7 8 7 / 0.97), rgb(7 8 7 / 0.9)); }
+
+.source, .reach { display: flex; width: 100%; max-width: 100rem; margin-inline: auto; padding-inline: var(--gutter); }
+.source { min-height: calc(100vh - 4.25rem); min-height: calc(100svh - 4.25rem); align-items: center; padding-bottom: 12vh; }
+.source .words { width: fit-content; max-width: min(100%, 47rem); }
+.source h1 em { display: block; margin-top: 0.12em; }
+.source .intro { max-width: 32rem; margin-block: 2rem; color: var(--text); }
+
+.reach { align-items: center; padding-block: 11vh; }
+.words { width: 100%; }
+.words > h2 { margin-bottom: 1.5rem; }
+.words .intro { color: #c6cbbd; }
+.words p { color: #b9beb0; }
+.words .more { margin-top: 1.75rem; }
+
+@media (min-width: 56.25rem) {
+  .reach { min-height: 88vh; }
+  .reach-right { justify-content: flex-end; }
+  .reach .words { width: min(46%, 41rem); }
+  .reach-wide .words { width: min(72%, 70rem); }
+  .reach[data-icons] { min-height: max(88vh, calc(var(--icons) * 58vh - 8vh)); }
+  .reach-long { align-items: flex-start; }
+  .reach-long .words { position: sticky; top: 20vh; }
+}
+
+.facts li, .points li { padding-block: 1.1rem; border-top: 1px solid var(--line); }
+.facts { margin-top: 2rem; }
+.facts h3 { margin-bottom: 0.3rem; }
+.points { margin-top: 2rem; }
+.sub { margin: 3rem 0 0.75rem; font-size: 1.75rem; letter-spacing: -0.025em; }
+
+.reach-flow { position: relative; padding-block: 13vh 8vh; }
+.reach-flow .words { width: min(100%, 36rem); margin-bottom: 3.5rem; }
+.reach-flow .flow-view { background: none; }
+
+.questions, .reach-wide .group:first-of-type { margin-top: 2.25rem; }
+.reach-wide .group { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem; }
+.reach-wide .group + .group { padding-top: 1.5rem; }
+
+.mouth { height: 90vh; }
+.contact h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); }
+.has-sky .foot { margin-top: 3.5rem; padding-block: 1.75rem 2rem; }
+.contact { margin-top: 0; padding-top: 0; background: none; border: 0; }
+.foot { background: rgb(7 8 7 / 0.6); }
+
+/* Narrow screens: words over the full width, then open sky for the icons */
+@media (max-width: 56.2rem) {
+  .source { align-items: flex-end; padding-bottom: 9vh; }
+  .source .intro { margin-block: 1.25rem 1.5rem; }
+  .reach { padding-block: 9vh; }
+  .reach[data-icons] { padding-bottom: calc(min(var(--icons), 3) * 34vh + 38vh); }
+}
+
+/* No WebGL or no script: a still picture of the same river */
+.no-sky .sky { display: none; }
+.no-sky body { background: var(--ink) url("/assets/river-still.jpg") center top / cover no-repeat fixed; }

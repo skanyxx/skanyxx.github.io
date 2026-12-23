@@ -1,0 +1,289 @@
+{
+  "published": "2026-12-23",
+  "ogAlt": "Skanyxx: put agents to work, keep the last word.",
+  "home": {
+    "title": "Skanyxx: build, run and govern your company's AI agents",
+    "description": "Skanyxx is a company workspace for AI agents on kagent. Build, run and govern them with one shared company memory, in your own environment.",
+    "headline": "Put agents to work.",
+    "accent": "Keep the last word.",
+    "lead": "Skanyxx is the workspace where a company builds, runs and governs its AI agents. They share one company memory, run on open-source kagent, and stay in your own environment."
+  },
+  "people": {
+    "title": "One workspace for everyone around an agent",
+    "items": [
+      {
+        "title": "People who use agents",
+        "text": "Open Chat, pick an agent and ask. The agent searches the company memory you may read, so it starts from what the company already knows."
+      },
+      {
+        "title": "People who build them",
+        "text": "Describe an agent in Studio. Skanyxx opens a pull request in your agent repository, a supervisor merges it, and the agent goes live on kagent."
+      },
+      {
+        "title": "People who answer for them",
+        "text": "Set roles, teams and quotas, choose which tools ask a person first, and read the audit of what changed and which tools were called."
+      }
+    ]
+  },
+  "groups": {
+    "Work": "Where people talk to agents and put them to work.",
+    "Agents": "Where agents are made, equipped and run.",
+    "Knowledge": "What the company knows, kept where its agents can search it.",
+    "Govern": "Who may do what, and the record it leaves.",
+    "Operate": "What keeps the whole fleet running."
+  },
+  "planes": {
+    "title": "Three planes, on your side",
+    "intro": "Skanyxx is the workspace, kagent is the engine, and memory belongs to the company. Each does its own job, so you can change an agent without losing what it learned from.",
+    "items": [
+      {
+        "name": "Skanyxx",
+        "role": "The workspace",
+        "text": "People, teams and roles. Chat, Studio and workflows. Access, approvals, quotas and audit. This is what people open in the browser."
+      },
+      {
+        "name": "kagent",
+        "role": "The engine",
+        "text": "Runs each agent: its model, its prompt and its tools. It is open source. With the bundled kagent, a gate in front of it lets only signed calls through."
+      },
+      {
+        "name": "Company memory",
+        "role": "The knowledge",
+        "text": "Small cards that say what and why, with a scope from personal to company. Agents search it on behalf of the person who asked."
+      }
+    ]
+  },
+  "security": {
+    "title": "Your agents, inside your boundaries",
+    "intro": "Skanyxx runs in your own infrastructure. People, knowledge and conversations are stored there, and nothing is sent to us. Text goes out only to the services you connect, such as a cloud model.",
+    "items": [
+      {
+        "title": "Your cluster, your data",
+        "text": "People, knowledge, conversations and audit are stored in your own environment."
+      },
+      {
+        "title": "Signed calls to the engine",
+        "text": "A gate in front of the bundled kagent lets only signed calls through. Calls from Skanyxx carry a short-lived token that names the person, or the Skanyxx service that works for them."
+      },
+      {
+        "title": "Agents reach only what you allow",
+        "text": "Outbound traffic from agents is denied by default. Credentials are added on the way out and never handed to the agent."
+      },
+      {
+        "title": "Default-deny network",
+        "text": "The install's network rules deny traffic by default. The paths between Skanyxx, the agent engine, company data and agents are explicit rules."
+      },
+      {
+        "title": "Secrets are write-only",
+        "text": "Model and tool server keys are never shown again after you save them, and never written to logs or the audit. Shared conversations mask text that looks like a key, token or password."
+      },
+      {
+        "title": "Offline licence",
+        "text": "The licence is a signed file, checked locally. Skanyxx never phones home. If the licence lapses, it keeps running: 30 days as licensed, then as Base without add-ons."
+      }
+    ]
+  },
+  "deploy": {
+    "title": "Where it runs",
+    "intro": "One package for your Kubernetes cluster. Use the services bundled with it, or connect the ones your platform team already operates. People open one company address in the browser.",
+    "items": [
+      {
+        "title": "In your cluster",
+        "text": "Skanyxx, kagent and their stores in one package, after a one-time cluster setup, in your cloud or your data centre. Needs Kubernetes 1.35 or later."
+      },
+      {
+        "title": "With your existing kagent",
+        "text": "Already run kagent 1.0.1 or a 1.1 release? Connect Skanyxx to it. Securing that kagent stays with your team."
+      },
+      {
+        "title": "On one Linux machine",
+        "text": "No Kubernetes yet? An appliance installs the same product on a single machine. It needs internet access and has no backups yet."
+      }
+    ],
+    "note": "Optional backups, with a tested restore, cover the bundled stores in a cluster. On the roadmap for regulated installs: air-gapped bundle, high availability."
+  },
+  "editions": {
+    "title": "Start with chat. Grow into governance.",
+    "intro": "Licensed per install, with creator seats for the people who build and user seats for the people who chat.",
+    "items": [
+      {
+        "name": "Base",
+        "title": "Work with agents",
+        "for": "For teams that want governed agents and shared knowledge from day one.",
+        "features": [
+          "Chat with agents",
+          "Company memory and Library",
+          "Document search and reading",
+          "Agents, models and tool servers",
+          "Roles, teams and departments"
+        ]
+      },
+      {
+        "name": "Business",
+        "title": "Build agents at scale",
+        "for": "For companies where many teams build and run their own agents.",
+        "plus": "Everything in Base, plus",
+        "features": [
+          "Studio: agents as pull requests with CI",
+          "Templates and plugins",
+          "Workflows and schedules",
+          "Ticket pipelines",
+          "Quotas, analytics and cost"
+        ]
+      },
+      {
+        "name": "Enterprise",
+        "tag": "Coming",
+        "title": "Govern everything",
+        "for": "For regulated and closed companies that must prove who did what.",
+        "plus": "Everything in Business, plus",
+        "features": [
+          "Admin groups and custom roles",
+          "Tool gateway with per-person tool access",
+          "Approval routing and audit export",
+          "Retention and erasure policies",
+          "Backups, air-gapped install, high availability"
+        ],
+        "note": "Admin groups, the tool gateway, audit export by hand and backups are built. The rest is on its way."
+      }
+    ],
+    "addons": [
+      {
+        "name": "Media tools (image and audio)"
+      },
+      {
+        "name": "Cloud tools catalog"
+      },
+      {
+        "name": "Sandboxes",
+        "tag": "Experimental"
+      },
+      {
+        "name": "Messaging channels (Telegram, Slack, Microsoft Teams)"
+      },
+      {
+        "name": "Email channel",
+        "tag": "Coming"
+      },
+      {
+        "name": "Desktop app",
+        "tag": "Coming"
+      }
+    ]
+  },
+  "faq": {
+    "title": "Questions security and IT ask first",
+    "items": [
+      {
+        "q": "Does any of our data leave our network?",
+        "a": "Nothing is sent to us. Skanyxx, kagent and your data stay in your environment. Text goes out only to the services you connect, such as a cloud model or a messenger. With local models and no such services, it stays inside. The licence is checked offline."
+      },
+      {
+        "q": "Where does Skanyxx run?",
+        "a": "In your own cloud or data centre, on your Kubernetes cluster, or on one Linux machine. It ships as one package, and your platform team chooses whether to use the bundled services or connect its own."
+      },
+      {
+        "q": "Which models can we use?",
+        "a": "The major cloud model providers and local models. Several models can be configured, with one default for new agents, and they are called on your own accounts."
+      },
+      {
+        "q": "We already run kagent. Can we keep it?",
+        "a": "Yes. Skanyxx connects to the kagent you already operate and orchestrates the agents there. Securing that kagent stays with your team."
+      },
+      {
+        "q": "Is Skanyxx open source?",
+        "a": "kagent is open source, and Skanyxx is the licensed product on top. Your licence is a signed file with your edition, seats and add-ons."
+      }
+    ]
+  },
+  "contact": {
+    "email": "support@skanyxx.com",
+    "subject": "Skanyxx demo",
+    "title": "See it on",
+    "accent": "your own work.",
+    "text": "We will walk you through agents, company memory, approvals and audit, built around how your company works."
+  },
+  "governance": {
+    "title": "Five questions, answered for every agent",
+    "intro": "kagent runs each agent. Skanyxx keeps these answers for all of them in one place.",
+    "items": [
+      {
+        "q": "Who",
+        "text": "Who may see, use and change each agent, by person, team, department or role. An install starts open to everyone signed in. Strict access, where nothing is allowed without a grant or an owner team, is a setting."
+      },
+      {
+        "q": "What",
+        "text": "Which tools each person may have an agent call, checked by one tool gateway for the tool servers you add."
+      },
+      {
+        "q": "Where",
+        "text": "Which company systems an agent may reach. Outbound traffic is denied by default. Grants managed by an admin come next.",
+        "tag": "Coming"
+      },
+      {
+        "q": "How much",
+        "text": "Token quotas by person, team and department, with usage and cost estimates by agent and model."
+      },
+      {
+        "q": "What happened",
+        "text": "An append-only audit of admin changes, tool approvals and tool calls through the gateway, with CSV and JSON export."
+      }
+    ]
+  },
+  "models": {
+    "title": "Bring the models you already use",
+    "text": "Connect OpenAI, Anthropic, Azure OpenAI, Gemini, Amazon Bedrock, Mistral and others on your own accounts, or run models yourself with Ollama. Choose one default for new agents. A stored key is never shown again.",
+    "link": [
+      "/modules/runtime/",
+      "How models are set up"
+    ]
+  },
+  "memory": {
+    "title": "One memory, shared by people and agents",
+    "text": "The Library keeps what your company knows as small cards: what was decided and why. Upload documents and their text becomes searchable. When an agent gets something wrong, a correction teaches it.",
+    "points": [
+      "A card belongs to you, a team, a department or the company.",
+      "An agent searches only what the person who asked may read.",
+      "Every edit saves a new version."
+    ],
+    "link": [
+      "/modules/memory/",
+      "How memory works"
+    ]
+  },
+  "studio": {
+    "title": "Agents as pull requests",
+    "text": "Describe what an agent does, what it knows and what it may do. Studio keeps its agents in a Git repository, so each change made there shows its deployment status and, if you add them, the results of your checks.",
+    "points": [
+      "Start from a template, or describe the agent in words.",
+      "Reviewers see the files and any checks before they merge.",
+      "Chat with a preview before the agent goes live."
+    ],
+    "link": [
+      "/modules/agents/",
+      "How agents are built"
+    ]
+  },
+  "tickets": {
+    "title": "From a ticket to a reviewed change",
+    "text": "Tickets takes work from Jira, Monday or a local file through the stages you choose: plan, code, QA, review, deploy and test. An agent does each stage, and people decide at the gates.",
+    "points": [
+      "Approve the plan before any code is written.",
+      "With the Cloud tools add-on, a failed CI check goes back to the coding agent with the end of the log.",
+      "Review rules make your standards part of every review."
+    ],
+    "link": [
+      "/modules/tickets/",
+      "How ticket runs work"
+    ]
+  },
+  "flow": {
+    "title": "Light moves on when a person says yes",
+    "intro": "Build a flow from agents, memory searches, branches, approvals and other flows, and watch it live. This one is an example. It waits for your decision.",
+    "link": [
+      "/modules/workflows/",
+      "What a flow can do"
+    ]
+  },
+  "trademarks": "Product names and logos on this site are trademarks of their owners. Showing them does not mean that they endorse Skanyxx."
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool Servers | Skanyxx, the workspace for AI agents</title>
+<meta name="description" content="Tool Servers in Skanyxx. Give agents tools, and check the calls they make. Tool servers let agents work with other systems, such as your tracker, wiki or…">
+<link rel="canonical" href="https://skanyxx.com/modules/tool-servers/">
+<meta property="og:url" content="https://skanyxx.com/modules/tool-servers/">
+<meta property="og:site_name" content="Skanyxx">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tool Servers | Skanyxx, the workspace for AI agents">
+<meta property="og:description" content="Tool Servers in Skanyxx. Give agents tools, and check the calls they make. Tool servers let agents work with other systems, such as your tracker, wiki or…">
+<meta property="og:image" content="https://skanyxx.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Skanyxx: put agents to work, keep the last word.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Skanyxx","item":"https://skanyxx.com/"},{"@type":"ListItem","position":2,"name":"Modules","item":"https://skanyxx.com/modules/"},{"@type":"ListItem","position":3,"name":"Tool Servers","item":"https://skanyxx.com/modules/tool-servers/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7H13.5a4.5 4.5 0 0 0 0 9h5a4.5 4.5 0 0 1 0 9H9"/><circle cx="25" cy="7" r="3.5"/><circle cx="7" cy="25" r="3.5"/></svg><span>Skanyxx</span></a>
+    <nav class="bar-links" aria-label="Main"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li></ul></nav>
+    
+    <a class="btn btn-line bar-demo" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a>
+    <details class="menu">
+      <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><span>Menu</span></summary>
+      <nav aria-label="Menu"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li><li><a href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a></li></ul></nav>
+    </details>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="page-top" style="--shift:44%"><div class="wrap page-head">
+  <p class="crumbs"><a href="/modules/">Modules</a> / Govern</p>
+  <h1>Tool Servers</h1>
+  <p class="tagline">Give agents tools, and check the calls they make.</p>
+  
+</div></div>
+<section class="wrap band split " aria-labelledby="problem-title">
+  <h2 id="problem-title">The problem</h2>
+  <p class="large">Tools make agents useful, and they also make them dangerous. If each agent holds the keys to your systems, a leak in one of them opens all of them. If tools are shared without checks, a person can reach through an agent what they could never open themselves.</p>
+</section>
+<section class="wrap band split " aria-labelledby="purpose-title">
+  <h2 id="purpose-title">What it is for</h2>
+  <div><p class="large">Tool servers let agents work with other systems, such as your tracker, wiki or Git host. Connect them here once with a web address. The tool gateway, on by default, sits between agents and the servers you add here. It checks that the person behind an agent may use the tool, and records the calls.</p>
+  <p class="audience"><strong>Who it is for</strong> The owner adds servers. Supervisors can see them</p>
+  <dl class="terms"><div><dt>Security teams</dt><dd>Calls through the gateway are tied to a person, checked and recorded.</dd></div><div><dt>Platform teams</dt><dd>You connect a system once, and many agents can use the same connection.</dd></div><div><dt>Builders</dt><dd>You pick tools from a list and never handle a key.</dd></div></dl></div>
+</section>
+
+
+<section class="wrap band" aria-labelledby="can-title">
+  <h2 id="can-title">What you can do</h2>
+  <ul class="cells cells-3"><li><h3>Connect remote tool servers</h3><p>Add a remote MCP server by its address and see the tools it offers.</p></li><li><h3>Check calls</h3><p>Through the gateway, a call passes only when the agent has the tool and the person is allowed to call it.</p></li><li><h3>Record calls</h3><p>For calls through the gateway, the audit keeps the tool, agent, person, result and time. It does not keep what was sent or answered.</p></li><li><h3>Keep keys away from agents</h3><p>Behind the gateway, keys are stored encrypted, sent only by the gateway and never shown again.</p></li><li><h3>Use a key for each repository</h3><p>Mark a Git server so that ticket runs use only their own repository&#39;s credential.</p></li><li><h3>Know what depends on what</h3><p>See which agents use a server before you change or delete it.</p></li></ul>
+</section>
+<section class="wrap band split " aria-labelledby="parts-title">
+  <h2 id="parts-title">Its parts</h2>
+  <dl class="terms"><div><dt>Add tool server</dt><dd>The form for a new connection.</dd></div><div><dt>Tool gateway</dt><dd>The part of the form with the rules for this server.</dd></div><div><dt>Headers</dt><dd>The keys the server needs. They are not shown again.</dd></div><div><dt>Refresh tools</dt><dd>Asks the server again what it offers.</dd></div><div><dt>Used by</dt><dd>The agents that use this server.</dd></div><div><dt>Agents reach it</dt><dd>Says if calls go through the gateway or directly.</dd></div></dl>
+</section>
+<section class="wrap band split " aria-labelledby="inside-title">
+  <h2 id="inside-title">How it works inside</h2>
+  <ol class="inside"><li><h3>The owner connects a system</h3><p>The owner enters the server&#39;s address and its key. Skanyxx encrypts the key and keeps it.</p></li><li><h3>The tools appear</h3><p>Skanyxx asks the server what it can do. The tools then show up in the agent form.</p></li><li><h3>An agent wants to use a tool</h3><p>Someone asks an agent for something in Chat. The agent calls the tool. The call arrives at the gateway first, not at the system.</p></li><li><h3>The gateway checks the call</h3><p>It verifies which agent is calling and for which person. The agent must have the tool, and the person must be allowed to use it.</p></li><li><h3>The call goes through</h3><p>The gateway adds the key and passes the call on. The agent gets the answer and never sees the key.</p></li><li><h3>It is written down</h3><p>The audit records the tool, the agent, the person and the result. A refused call is recorded too.</p></li></ol>
+</section>
+<section class="wrap band split " aria-labelledby="technologies-title">
+  <h2 id="technologies-title">Technologies</h2>
+  <dl class="terms"><div><dt>MCP</dt><dd>The open protocol that tool servers speak.</dd></div><div><dt>kagent</dt><dd>Connects each agent to the servers it may use.</dd></div><div><dt>Signed tokens</dt><dd>Prove to the gateway which agent is calling.</dd></div><div><dt>PostgreSQL</dt><dd>Stores the connections, with their keys encrypted.</dd></div><div><dt>.NET</dt><dd>Runs the gateway inside Skanyxx.</dd></div></dl>
+</section>
+<section class="wrap band split " aria-labelledby="use-title">
+  <h2 id="use-title">How to use it</h2>
+  <ol class="steps"><li>Open Tool servers and press Add tool server.</li><li>Fill in Name, URL and Protocol.</li><li>Press Add header if the server needs a key, then press Save.</li><li>Press Refresh tools and check the list.</li><li>Open Access to say who may call its tools, then tick the tools in the agent form.</li></ol>
+</section>
+<section class="wrap band split " aria-labelledby="limits-title">
+  <h2 id="limits-title">Good to know</h2>
+  <ul class="limits"><li>Only remote servers work. Servers that run as a local program are not supported.</li><li>The gateway checks the servers added on this page. Servers that come with a plugin are managed on the Plugins page.</li><li>The owner can exempt a server from the gateway, with a reason, if your installation allows its address. Its calls are then not checked or recorded.</li><li>Agents reach a server only at its full address. Over https, the certificate must be publicly trusted.</li><li>In the default open access mode, everyone may call a tool until a rule denies it.</li></ul>
+</section>
+<section class="wrap band related" aria-labelledby="related-title">
+  <h2 id="related-title">Works with</h2>
+  <nav class="map" aria-labelledby="related-title" style="--rows:4">
+  <p class="map-self"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3z"/></svg></span><strong>Tool Servers</strong></p>
+  <svg viewBox="0 0 100 288" preserveAspectRatio="none" aria-hidden="true"><path d="M0 144C50 144 50 36 100 36"/><path d="M0 144C50 144 50 108 100 108"/><path d="M0 144C50 144 50 180 100 180"/><path d="M0 144C50 144 50 252 100 252"/></svg>
+  <ul><li><a href="/modules/agents/"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></span>Agents</a></li><li><a href="/modules/identity/"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3z"/></svg></span>Identity</a></li><li><a href="/modules/cloud/"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>Cloud</a></li><li><a href="/modules/tickets/"><span class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Tickets</a></li></ul>
+</nav>
+</section>
+<nav class="wrap neighbours" aria-label="More modules"><a class="prev" href="/modules/quotas/"><span>Previous</span>Token quotas</a><a class="next" href="/modules/analytics/"><span>Next</span>Dashboard and analytics</a></nav>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title" data-quiet>See it on <em>your own work.</em></h2>
+    <div data-quiet>
+      <p>We will walk you through agents, company memory, approvals and audit, built around how your company works.</p>
+      <a class="btn btn-lime" href="mailto:support@skanyxx.com?subject=Skanyxx%20demo">Book a demo</a>
+      <p>Or write to <a href="mailto:support@skanyxx.com">support@skanyxx.com</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap" data-quiet>
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7H13.5a4.5 4.5 0 0 0 0 9h5a4.5 4.5 0 0 1 0 9H9"/><circle cx="25" cy="7" r="3.5"/><circle cx="7" cy="25" r="3.5"/></svg><span>Skanyxx</span></a>
+    <nav aria-label="Footer"><ul><li><a href="/modules/">Modules</a></li><li><a href="/#architecture">How it works</a></li><li><a href="/#security">Security</a></li><li><a href="/#editions">Editions</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#contact">Contact</a></li></ul></nav>
+    <p>© 2026 Skanyxx. Built on <a href="https://kagent.dev" rel="noopener">kagent</a>. This site sets no cookies and loads nothing from other hosts.</p>
+    <p>Product names and logos on this site are trademarks of their owners. Showing them does not mean that they endorse Skanyxx.</p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
