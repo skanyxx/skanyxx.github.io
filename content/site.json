@@ -1,6 +1,12 @@
 {
   "published": "2026-12-23",
-  "clearedVideos": ["company-memory", "deep-agents", "bots"],
+  "clearedVideos": {
+    "first-chat": "29c035aa39cdd1d385dc9c0013c386eaa43ec074",
+    "company-memory": "15ae0ca3ae5321bc76a0fcb2adb4c6281dc1afb9",
+    "deep-agents": "633a9b1c51dbdda95f643b2f29245c89d84fd626",
+    "schedules": "f78e2fbdbf37b1dab4c53ba79a9a171d9b7b469d",
+    "bots": "8d2000be5e9518693c2fcd3bfff8eecffe356efb"
+  },
   "ogAlt": "Skanyxx: put agents to work, keep the last word.",
   "home": {
     "title": "Skanyxx: build, run and govern your company's AI agents",

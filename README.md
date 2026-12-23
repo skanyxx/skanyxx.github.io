@@ -31,8 +31,20 @@ Commit the generated pages together with their sources. The same content always 
 Generated, never edited by hand: `index.html`, `404.html`, `modules/`, `videos/`, `sitemap.xml`, `robots.txt`.
 
 A video appears once its files are there and `clearedVideos` in `content/site.json` names it; until then its part of the
-page is left out. `assets/og.png` is a 1200 × 630
-screenshot of `tools/og.html`.
+page is left out. `assets/og.png` is a 1200 × 630 screenshot of `tools/og.html`.
+
+## Release
+
+```bash
+node release.mjs ../skanyxx-release    # a new folder with the last commit, as it may be published
+```
+
+It leaves out `content/videos.json` and the files of videos that are not cleared. It writes nothing when the pages are
+not up to date, a file is not on its list of public files, or it finds another e-mail address, a local path or a video
+that is not cleared. In `clearedVideos` each video has the `shasum` of the film that was reviewed, so a film replaced
+after its review stops the release too.
+
+Build only in the working repository: a published copy has no `content/videos.json`, so a build there drops the videos.
 
 ## Licences
 

@@ -24,7 +24,7 @@ const write = (path, content) => {
 // the order of that list.
 const site = readJson('content/site.json');
 const recorded = readList('content/videos.json');
-const videos = site.clearedVideos.flatMap(cleared => recorded.filter(({ slug }) => slug === cleared))
+const videos = Object.keys(site.clearedVideos).flatMap(cleared => recorded.filter(({ slug }) => slug === cleared))
   .filter(({ slug }) => ['mp4', 'jpg', 'vtt'].every(type => exists(`assets/video/${slug}.${type}`)));
 // The styles go into each page, so that the first paint needs one answer from the server and not two.
 const minify = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};,]) ?/g, '$1').replace(/;}/g, '}');
