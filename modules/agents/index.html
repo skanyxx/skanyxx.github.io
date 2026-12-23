@@ -54,7 +54,16 @@
   <p class="audience"><strong>Who it is for</strong> Everyone can propose an agent. Supervisors and the owner put it live</p>
   <dl class="terms"><div><dt>Business experts</dt><dd>You build an agent from a form or a description in your own words, without code.</dd></div><div><dt>Supervisors</dt><dd>You see what a proposed agent may read and do before it goes live.</dd></div><div><dt>Platform teams</dt><dd>Each agent made in Studio lives in Git, with a history and a deployment status. You can add CI checks.</dd></div></dl></div>
 </section>
-
+<section class="wrap band" aria-labelledby="video-title">
+  <h2 id="video-title">See it being used</h2>
+  <p class="large watch-intro">Describe an agent in Studio, give it a public Git repository, open a pull request, have a supervisor merge it, and ask the new agent a question. Waiting time shortened where the strip says so.</p>
+  <div class="watch"><div class="watch-video"><video id="play-create-an-agent" controls preload="none" playsinline width="1280" height="720" poster="/assets/video/create-an-agent.jpg" aria-label="Create an agent and put it live">
+<source src="/assets/video/create-an-agent.mp4" type="video/mp4">
+<track kind="captions" src="/assets/video/create-an-agent.vtt" srclang="en" label="English">
+<a href="/assets/video/create-an-agent.mp4">Download the video</a>
+</video></div><ol class="chapters" aria-label="Chapters"><li><a href="/assets/video/create-an-agent.mp4#t=0" data-seek="0" data-player="play-create-an-agent"><span class="mono">0:00</span><strong>What Studio is for</strong></a><p>In Studio you describe an agent in plain words and get it as a reviewed change, not as a live experiment. Each change is kept as a pull request, so you can look up what was asked for and what went live.</p></li><li><a href="/assets/video/create-an-agent.mp4#t=12" data-seek="12" data-player="play-create-an-agent"><span class="mono">0:12</span><strong>Say what it does</strong></a><p>Name, purpose and instructions. The instructions are the agent&#39;s job description, so keep them short and exact: a vague job gives vague answers.</p></li><li><a href="/assets/video/create-an-agent.mp4#t=24" data-seek="24" data-player="play-create-an-agent"><span class="mono">0:24</span><strong>Say what it may know</strong></a><p>Tick the parts of company memory this agent should work with. The draft had ticked the team&#39;s part. This agent works from a repository, so that tick goes. With nothing ticked, the default stays: Chat may still add fitting company cards to a question.</p></li><li><a href="/assets/video/create-an-agent.mp4#t=32" data-seek="32" data-player="play-create-an-agent"><span class="mono">0:32</span><strong>Give it a repository</strong></a><p>kagent copies the repository into the agent&#39;s own workspace. The agent reads the real files instead of guessing from memory.</p></li><li><a href="/assets/video/create-an-agent.mp4#t=41" data-seek="41" data-player="play-create-an-agent"><span class="mono">0:41</span><strong>Propose it</strong></a><p>Propose opens a pull request in your own Git server. Nothing runs yet. The files say exactly what the agent is, so a reviewer reads the same thing the system will run.</p></li><li><a href="/assets/video/create-an-agent.mp4#t=51" data-seek="51" data-player="play-create-an-agent"><span class="mono">0:51</span><strong>A supervisor reviews</strong></a><p>The person who builds an agent does not put it live. A supervisor reads the files and merges. The owner and supervisors may also apply a change of their own directly. The agent needs a few seconds to start; that wait is cut out.</p></li><li><a href="/assets/video/create-an-agent.mp4#t=73" data-seek="73" data-player="play-create-an-agent"><span class="mono">1:13</span><strong>Talk to it</strong></a><p>The agent is now in Chat for the people who may use it. A first question shows whether it does its job. The setting it names is the one in the theme’s README.</p></li></ol></div>
+  <p><a class="more" href="/videos/">More videos <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+</section>
 
 <section class="wrap band" aria-labelledby="can-title">
   <h2 id="can-title">What you can do</h2>
@@ -109,5 +118,6 @@
   </div>
 </footer>
 <script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/videos.js" defer></script>
 </body>
 </html>
