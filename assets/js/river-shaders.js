@@ -1,7 +1,9 @@
+// `light` makes the version for phones: fewer octaves of noise, and stars that take their brightness from the soft light
+// already drawn instead of working out the dust once more for each star.
 // All positions are page pixels until the last line of a vertex shader. "v" is the place across the river
 // (0 in the middle, 1 at the bank), "a" the distance along it.
 
-const COMMON = `#version 300 es
+const common = light => `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform sampler2D uCourse, uNoise;
@@ -26,8 +28,8 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float sum = 0., gain = .5;
   mat2 turn = mat2(.8, .6, -.6, .8);
-  for (int i = 0; i < 5; i++) { sum += gain * noise(p); p = turn * p * 2.03 + 19.1; gain *= .5; }
-  return sum / .97;
+  for (int i = 0; i < ${light ? 3 : 5}; i++) { sum += gain * noise(p); p = turn * p * 2.03 + 19.1; gain *= .5; }
+  return sum / ${light ? '.875' : '.97'};
 }
 
 /* The band itself: x = light from stars too faint to see one by one, y = dust in front of it, z = how close to the core. */
@@ -56,7 +58,7 @@ vec2 quiet(vec2 screen) {
   for (int i = 0; i < 8; i++) {
     vec4 box = uQuiet[i];
     vec2 d = max(max(box.xy - screen, screen - box.zw), 0.);
-    if (box.z > box.x) open = min(open, smoothstep(46., 236., length(d) + ragged));
+    if (box.z > box.x) open = min(open, smoothstep(${light ? '46., 150.' : '46., 236.'}, length(d) + ragged));
   }
   float shade = 1.;
   for (int i = 0; i < 6; i++) {
@@ -70,7 +72,7 @@ vec2 quiet(vec2 screen) {
 export const FULLSCREEN = `#version 300 es
 void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0., 1.); }`;
 
-export const NEBULA = `${COMMON}
+export const nebula = light => `${common(light)}
 uniform vec2 uTarget;
 out vec4 colour;
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -81,7 +83,7 @@ void main() {
 
   /* Nearest point of the river's middle, in two steps. */
   float y = page.y;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < ${light ? 2 : 3}; i++) {
     vec2 t = along(y);
     vec2 away = page - vec2(course(y, 0).x, y);
     y += dot(away, t) * t.y;
@@ -127,13 +129,14 @@ void place(vec2 page, float size) {
   gl_PointSize = size * uRatio;
 }`;
 
-export const STARS = `${COMMON}
+export const stars = light => `${common(light)}
+uniform sampler2D uImage;
 in vec4 aPlace; /* along, across, brightness, hue */
 in vec4 aKind;  /* depth, twinkle, chance, 1 = in the river, 0 = in the open sky */
 out vec3 vColour;
 out float vBig;
 ${PLACE}
-const float PAD = 420.;
+const float PAD = ${light ? '170.' : '420.'};
 
 vec3 starlight(float hue) {
   if (hue < .34) return mix(vec3(.62, .75, 1.), vec3(.84, .90, 1.), hue / .34);
@@ -160,13 +163,17 @@ void main() {
     vec4 here = course(y, 0);
     vec2 t = along(y);
     page = vec2(here.x, y) + vec2(t.y, -t.x) * aPlace.y * here.y;
+    ${light ? `
+    vec3 soft = textureLod(uImage, vec2(page.x, uView.y - row) / uView, 0.).rgb;
+    float seen = max(0., -log(1. - min(.98, max(soft.r, soft.b))) * 1.08 - .035);
+    shine = (.06 + 2.7 * seen) / max(.55, t.y);` : `
     vec3 b = band(here.w, aPlace.y, here.y);
     float through = exp(-b.y * 1.9 * (1. - .55 * near));
-    shine = (.10 + 1.55 * b.x) * through * here.z / max(.55, t.y);
+    shine = (.10 + 1.55 * b.x) * through * here.z / max(.55, t.y);`}
     shine *= smoothstep(uCourseEnds.y, uCourseEnds.y - 60., y) * step(uCourseEnds.x, y);
     vec4 tint = course(y, 1);
     hue = mix(hue, tint.rgb * 1.15, tint.a * step(aKind.z, .62) * .85);
-    hue = mix(hue, hue * vec3(1., .82, .62), clamp(b.y * .7, 0., 1.));
+    ${light ? '' : 'hue = mix(hue, hue * vec3(1., .82, .62), clamp(b.y * .7, 0., 1.));'}
   } else {
     page = vec2(aPlace.y * uView.x, y);
     shine = .55;
@@ -206,7 +213,7 @@ vec2 starSize(float chance, float outline) { /* light, size */
 }
 `;
 
-export const ICON = `${COMMON}
+export const icon = light => `${common(light)}
 in vec4 aShape; /* x, y in the icon (-.5 to .5), outline, chance */
 in vec4 aLuck;  /* three chances, kind: 0 = the stream that brings the icon, 1 = a star, 2 = soft haze */
 uniform vec2 uHold;      /* where the icon arrives, page pixels */
@@ -296,7 +303,7 @@ void main() {
   place(page, size);
 }`;
 
-export const MARK = `${COMMON}
+export const mark = light => `${common(light)}
 in vec4 aShape; /* x, y in the mark, outline, chance */
 in vec4 aLuck;  /* place along the S (0 at the river, 1 at the far end), two chances, kind: 1 = a star, 2 = soft haze */
 uniform vec2 uMark;

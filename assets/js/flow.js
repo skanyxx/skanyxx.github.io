@@ -146,10 +146,37 @@
     if (still()) glow = { ...glow, x: glow.tx, y: glow.ty, warm: glow.target };
   }
 
+  /** Even steps along a link, straight from its one curve (asking the browser for each point is slow). */
+  const tracePath = (d, scale, left, top) => {
+    const [x0, y0, x1, y1, x2, y2, x3, y3] = d.match(/-?[\d.]+/g).map(Number);
+    const on = t => {
+      const u = 1 - t;
+      const [a, b, c, e] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      return [(a * x0 + b * x1 + c * x2 + e * x3) * scale + left, (a * y0 + b * y1 + c * y2 + e * y3) * scale + top];
+    };
+    const fine = Array.from({ length: 65 }, (_, i) => on(i / 64));
+    const step = 3 * scale;
+    const points = [fine[0]];
+    let length = 0;
+    for (let i = 1; i < fine.length; i++) {
+      const [ax, ay] = fine[i - 1];
+      const part = Math.hypot(fine[i][0] - ax, fine[i][1] - ay);
+      while (points.length * step <= length + part) {
+        const share = (points.length * step - length) / part;
+        points.push([ax + (fine[i][0] - ax) * share, ay + (fine[i][1] - ay) * share]);
+      }
+      length += part;
+    }
+    return { points, step, length };
+  };
+
+  let measured = '';
   const measure = () => {
     const box = view.getBoundingClientRect();
     const stageBox = stage.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio, 2);
+    if (measured === `${box.width} ${box.height}`) return;
+    measured = `${box.width} ${box.height}`;
+    const ratio = Math.min(devicePixelRatio, box.width < 700 ? 1.5 : 2);
     size = { width: box.width, height: box.height };
     canvas.width = Math.round(box.width * ratio);
     canvas.height = Math.round(box.height * ratio);
@@ -158,12 +185,7 @@
     const svg = [...stage.querySelectorAll('.links')].find(el => getComputedStyle(el).display !== 'none');
     const scale = stageBox.width / svg.viewBox.baseVal.width;
     paths = Object.fromEntries([...svg.querySelectorAll('[data-link]')].map(el => {
-      const length = el.getTotalLength();
-      const points = Array.from({ length: Math.ceil(length / 3) + 1 }, (_, i) => {
-        const p = el.getPointAtLength(i * 3);
-        return [p.x * scale + stageBox.x - box.x, p.y * scale + stageBox.y - box.y];
-      });
-      return [el.dataset.link, { points, step: 3 * scale, length: length * scale }];
+      return [el.dataset.link, tracePath(el.getAttribute('d'), scale, stageBox.x - box.x, stageBox.y - box.y)];
     }));
 
     dots = document.createElement('canvas');
@@ -314,20 +336,29 @@
     update();
   });
 
-  new ResizeObserver(() => { measure(); draw(); }).observe(view);
+  /** The canvas and its numbers are made only when the flow comes near the screen. */
+  const begin = () => {
+    new ResizeObserver(() => { measure(); draw(); }).observe(view);
+    measure();
+    flow.classList.add('is-lit');
+    glow = { ...glow, x: glow.tx, y: glow.ty };
 
-  flow.classList.add('is-lit');
-  measure();
-  glow = { ...glow, x: glow.tx, y: glow.ty };
+    if (reduced.matches) openDecision();
+    let started = reduced.matches;
+    new IntersectionObserver(entries => {
+      const entry = entries.at(-1); // several changes can arrive at once
+      visible = entry.isIntersecting;
+      update();
+      if (entry.intersectionRatio < START_SHARE || started) return;
+      started = true;
+      play();
+    }, { threshold: [0, START_SHARE] }).observe(view);
+  };
 
-  if (reduced.matches) openDecision();
-  let started = reduced.matches;
-  new IntersectionObserver(entries => {
-    const entry = entries.at(-1); // several changes can arrive at once
-    visible = entry.isIntersecting;
-    update();
-    if (entry.intersectionRatio < START_SHARE || started) return;
-    started = true;
-    play();
-  }, { threshold: [0, START_SHARE] }).observe(view);
+  const near = new IntersectionObserver(entries => {
+    if (!entries.at(-1).isIntersecting) return;
+    near.disconnect();
+    begin();
+  }, { rootMargin: '900px' });
+  near.observe(view);
 })();

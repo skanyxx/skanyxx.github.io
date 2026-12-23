@@ -1,7 +1,12 @@
 /* The sky lies behind the page; the words lie straight on it */
 html { background: var(--ink); }
 body { background: none; }
-.sky { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+/* First the still picture; the live river fades in over it when it is ready (river.js) */
+body::before, .sky { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+body::before { content: ""; z-index: -2; background: url("/assets/river-still.jpg") center top / cover no-repeat; }
+@media (max-width: 56.2rem) and (orientation: portrait) { body::before { background-image: url("/assets/river-still-phone.jpg"); } }
+.sky { z-index: -1; opacity: 0; transition: opacity 1.2s; }
+.has-sky .sky { opacity: 1; }
 .motion { min-height: 2.6rem; padding: 0.3rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius); background: none; font-size: 0.9375rem; color: var(--muted); white-space: nowrap; }
 .motion:hover { border-color: var(--line-strong); color: var(--text); }
 .menu .motion { width: 100%; margin-top: 1.25rem; color: var(--text); }
@@ -55,10 +60,11 @@ body { background: none; }
 @media (max-width: 56.2rem) {
   .source { align-items: flex-end; padding-bottom: 9vh; }
   .source .intro { margin-block: 1.25rem 1.5rem; }
-  .reach { padding-block: 9vh; }
-  .reach[data-icons] { padding-bottom: calc(min(var(--icons), 3) * 34vh + 38vh); }
+  .reach { padding-block: 6vh; }
+  .reach[data-icons] { padding-bottom: calc(min(var(--icons), 2) * 27vh + 20vh); }
+  .reach-wide .cells-link a { padding-block: 0.6rem; }
+  .reach-wide .cells-link a > span:last-child { display: none; }
+  .reach-wide .group { padding-block: 0.75rem; }
+  .mouth { height: 74vh; }
+  .reach-flow { padding-block: 8vh 4vh; }
 }
-
-/* No WebGL or no script: a still picture of the same river */
-.no-sky .sky { display: none; }
-.no-sky body { background: var(--ink) url("/assets/river-still.jpg") center top / cover no-repeat fixed; }

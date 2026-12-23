@@ -7,15 +7,6 @@ const ABOVE = 700; // the course starts above the page, so the first screen neve
 const smooth = t => t * t * (3 - 2 * t);
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 
-const interpolate = (points, y) => {
-  const after = points.findIndex(point => point[0] >= y);
-  if (after === 0) return points[0][1];
-  if (after < 0) return points.at(-1)[1];
-  const [y0, a] = points[after - 1];
-  const [y1, b] = points[after];
-  return a + (b - a) * smooth((y - y0) / (y1 - y0));
-};
-
 const hexToRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 /**
@@ -40,26 +31,50 @@ export const buildCourse = ({ width, view, reaches, joins, mouth }) => {
   const course = new Float32Array(SAMPLES * 4);
   const colour = new Float32Array(SAMPLES * 4);
   let length = 0;
-  let before = null;
+  let segment = 1;
+  let beforeX = 0;
+  let beforeY = 0;
 
+  // A plain loop: this runs on the main thread each time the page changes its size.
   for (let i = 0; i < SAMPLES; i++) {
     const y = start + (end - start) * i / (SAMPLES - 1);
     const left = clamp((end - y) / 900, 0, 1);
+    while (segment < points.length - 1 && points[segment][0] < y) segment++;
+    const [y0, x0] = points[segment - 1];
+    const [y1, x1] = points[segment];
     const meander = (Math.sin(y / 171 + 1.3) * 0.016 + Math.sin(y / 67) * 0.005) * width * left;
-    const x = interpolate(points, y) + meander;
-    const joined = tints.reduce((sum, join) => sum + smooth(clamp((y - join.y) / 420, 0, 1)), 0) / Math.max(1, tints.length);
+    const x = x0 + (x1 - x0) * smooth(clamp((y - y0) / Math.max(1, y1 - y0), 0, 1)) + meander;
+
+    let joined = 0;
+    let total = 0;
+    let red = 0;
+    let green = 0;
+    let blue = 0;
+    for (const join of tints) {
+      const below = y - join.y;
+      joined += smooth(clamp(below / 420, 0, 1));
+      if (below < -60 || below > 4000) continue;
+      const share = smooth(clamp((below + 60) / 200, 0, 1)) * Math.exp(-below / 520);
+      total += share;
+      red += join.rgb[0] * share;
+      green += join.rgb[1] * share;
+      blue += join.rgb[2] * share;
+    }
+    joined /= Math.max(1, tints.length);
     const near = Math.exp(-(((y - spring[0]) / (view * (narrow ? 0.4 : 0.72))) ** 2));
-    const half = (base * (1 + 0.55 * joined) + (source - base) * near) * (0.07 + 0.93 * smooth(left));
-    const bright = 0.72 + 0.34 * joined + 0.42 * near;
 
-    if (before) length += Math.hypot(x - before[0], y - before[1]);
-    before = [x, y];
-    course.set([x, half, bright, length], i * 4);
-
-    const fresh = tints.filter(join => y >= join.y - 60).map(join => ({ rgb: join.rgb, share: smooth(clamp((y - join.y + 60) / 200, 0, 1)) * Math.exp(-(y - join.y) / 520) }));
-    const total = fresh.reduce((sum, { share }) => sum + share, 0);
-    const mixed = [0, 1, 2].map(c => fresh.reduce((sum, { rgb, share }) => sum + rgb[c] * share, 0) / (total || 1));
-    colour.set([...mixed, clamp(total, 0, 1)], i * 4);
+    if (i) length += Math.hypot(x - beforeX, y - beforeY);
+    beforeX = x;
+    beforeY = y;
+    const c = i * 4;
+    course[c] = x;
+    course[c + 1] = (base * (1 + 0.55 * joined) + (source - base) * near) * (0.07 + 0.93 * smooth(left));
+    course[c + 2] = 0.72 + 0.34 * joined + 0.42 * near;
+    course[c + 3] = length;
+    colour[c] = red / (total || 1);
+    colour[c + 1] = green / (total || 1);
+    colour[c + 2] = blue / (total || 1);
+    colour[c + 3] = clamp(total, 0, 1);
   }
 
   const at = y => {

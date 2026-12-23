@@ -5,7 +5,7 @@ import { heroFlow } from './flow.mjs';
 import { motionButton, riverCanvas } from './river.mjs';
 import { moduleGroups } from './modules.mjs';
 import { shotFigure } from './media.mjs';
-import { videoCards } from './how-to.mjs';
+import { videoCards } from './videos.mjs';
 
 const tag = text => text && html` <span class="tag">${text}</span>`;
 
@@ -24,7 +24,7 @@ const hero = (site, videos) => html`<section class="source">
     <h1>${site.home.headline} <em>${site.home.accent}</em></h1>
     <p class="intro">${site.home.lead}</p>
     <p class="actions"><a class="btn btn-lime" href="${demoLink(site.contact)}">Book a demo</a>
-    ${videos.length ? html`<a class="btn btn-line" href="/how-to/">${icon('play')}Watch how it works</a>` : html`<a class="btn btn-line" href="/modules/">See the modules</a>`}</p>
+    ${videos.length ? html`<a class="btn btn-line" href="/videos/">${icon('play')}Watch how it works</a>` : html`<a class="btn btn-line" href="/modules/">See the modules</a>`}</p>
   </div>
 </section>`;
 
@@ -64,8 +64,8 @@ const modules = (site, all) => all.length > 0 && reach({ id: 'modules', river: 0
     ${moduleGroups(site, all, 'h3')}`);
 
 const howTo = videos => videos.length > 0 && reach({ id: 'videos', river: 0.83, wide: true }, html`<h2 id="videos-title">Watch it being used</h2>
-    ${more(['/how-to/', 'All videos with written steps'])}
-    ${videoCards(videos)}`);
+    ${more(['/videos/', 'All videos, with chapters and written steps'])}
+    ${videoCards(videos.slice(0, 6))}`);
 
 const edition = item => html`<li class="edition">
   <div><h3>${item.name}${tag(item.tag)}</h3><p>${item.for}</p></div>
@@ -119,7 +119,7 @@ ${hero(site, videos)}
 ${people(site.people)}
 ${story({ id: 'models', river: 0.72, icons: ['claude', 'googlegemini'], part: site.models })}
 ${story({ id: 'memory', river: 0.27, icons: ['rag', 'database', 'document'], part: site.memory })}
-${story({ id: 'studio', river: 0.73, icons: ['git', 'go', 'csharp', 'dotnet'], part: site.studio })}
+${story({ id: 'studio', river: 0.73, icons: ['git', 'csharp', 'go', 'dotnet'], part: site.studio })}
 ${story({ id: 'tickets', river: 0.27, icons: ['python', 'typescript', 'java', 'rust'], part: site.tickets })}
 ${flowSection(site.flow, shots.find(shot => shot.module === 'workflows'))}
 ${architecture(site.planes, site.deploy)}

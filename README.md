@@ -21,16 +21,17 @@ Commit the generated pages together with their sources. The same content always 
 |---|---|
 | `content/site.json` | Home page, editions, FAQ, contact |
 | `content/modules.json` | One entry per module page |
-| `content/videos.json` | The how-to videos and their written steps |
+| `content/videos.json` | The videos: summary, chapters and written steps |
 | `assets/video/` | `<slug>.mp4`, `<slug>.jpg` (poster) and `<slug>.vtt` (captions) |
 | `assets/shots/` | Screenshots; `index.json` says which module each belongs to |
 | `templates/` | The page templates |
 | `assets/js/river*.js` | The star river: course, shapes, shaders, drawing |
 | `assets/css`, `assets/js`, `assets/fonts` | Styles, the example flow, fonts |
 
-Generated, never edited by hand: `index.html`, `404.html`, `modules/`, `how-to/`, `sitemap.xml`, `robots.txt`.
+Generated, never edited by hand: `index.html`, `404.html`, `modules/`, `videos/`, `sitemap.xml`, `robots.txt`.
 
-A module without a video, or a site without videos, simply leaves that part out. `assets/og.png` is a 1200 × 630
+A video appears once its files are there and `clearedVideos` in `content/site.json` names it; until then its part of the
+page is left out. `assets/og.png` is a 1200 × 630
 screenshot of `tools/og.html`.
 
 ## Licences

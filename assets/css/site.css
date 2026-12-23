@@ -227,20 +227,35 @@ video { width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid v
 .neighbours span { display: block; font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .neighbours .next { margin-left: auto; text-align: right; }
 
-.lesson-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
-.lesson-list a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 0.9375rem; text-decoration: none; }
-.lesson-list a:hover { border-color: var(--lime); }
-.lesson-list .icon { width: 0.9rem; height: 0.9rem; color: var(--lime); }
-.lesson { display: grid; gap: 1.75rem 3rem; padding-top: clamp(4rem, 8vw, 7rem); }
-.lesson h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); margin-bottom: 0.75rem; }
-.lesson-text > p { color: var(--muted); }
-.lesson .steps { margin-top: 1.5rem; }
-.used { margin-top: 1.25rem; font-size: 0.9375rem; }
-.used a { display: inline-block; padding-block: 0.15rem; color: var(--text); }
+/* A video with its chapters */
+.watch { display: grid; gap: 1.5rem 3rem; }
+.watch-intro { margin-bottom: 2rem; }
+.chapters li { padding-block: 0.75rem; border-top: 1px solid var(--line); }
+.chapters a { display: flex; align-items: baseline; gap: 0.9rem; padding-block: 0.2rem; text-decoration: none; }
+.chapters a:hover strong { color: var(--lime); }
+.chapters .mono { flex: none; min-width: 2.4rem; color: var(--lime); }
+.chapters strong { font-weight: 600; }
+.chapters p { padding-left: 3.3rem; color: var(--muted); font-size: 0.9375rem; }
 @media (min-width: 64rem) {
-  .lesson { grid-template-columns: 8fr 4.5fr; align-items: start; }
-  .lesson-video { position: sticky; top: 6rem; }
+  .watch:has(.chapters) { grid-template-columns: 8fr 4.5fr; align-items: start; }
+  .watch-video { position: sticky; top: 6rem; }
 }
+.lesson-index { display: grid; gap: 2rem 2.5rem; padding-top: 2rem; }
+.lesson-index h2 { margin-bottom: 0.6rem; font-size: 1.1875rem; letter-spacing: -0.012em; }
+.lesson-index a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.5rem; padding-block: 0.4rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.3; text-decoration: none; }
+.lesson-index a:hover { color: var(--lime); }
+.lesson-index .icon { flex: none; width: 0.8rem; height: 0.8rem; color: var(--lime); }
+.lesson-index .mono { margin-left: auto; }
+@media (min-width: 40rem) { .lesson-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .lesson-index { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.75rem; } }
+.lesson { padding-block: 0 clamp(3.5rem, 7vw, 6rem); }
+.lesson-head { margin-bottom: 1.75rem; }
+.lesson-head h3 { margin-bottom: 0.6rem; font-size: clamp(1.625rem, 2.4vw, 2.125rem); line-height: 1.15; letter-spacing: -0.028em; }
+.lesson-head p { max-width: 46rem; color: var(--muted); }
+.lesson-steps { max-width: 46rem; margin-top: 2.25rem; }
+.lesson-steps h4 { margin-bottom: 0.9rem; font-size: 1.1875rem; font-weight: 600; }
+.used { margin-top: 1.25rem; font-size: 0.9375rem; color: var(--muted); }
+.used a { display: inline-block; padding-block: 0.15rem; color: var(--text); }
 .lost { min-height: 60vh; }
 .lost .actions { margin-top: 2rem; }
 

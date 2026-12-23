@@ -4,14 +4,15 @@ import { dirname, join } from 'node:path';
 import { ORIGIN } from './templates/layout.mjs';
 import { homePage } from './templates/home.mjs';
 import { inOrder, modulePage, modulesIndexPage } from './templates/modules.mjs';
-import { howToPage } from './templates/how-to.mjs';
+import { videosPage } from './templates/videos.mjs';
 import { notFoundPage } from './templates/not-found.mjs';
 
 const ROOT = import.meta.dirname;
-const GENERATED_FOLDERS = ['modules', 'how-to'];
+const GENERATED_FOLDERS = ['modules', 'videos'];
 
+const exists = path => existsSync(join(ROOT, path));
 const readJson = path => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
-const readList = path => (existsSync(join(ROOT, path)) ? readJson(path) : []);
+const readList = path => (exists(path) ? readJson(path) : []);
 
 const write = (path, content) => {
   const file = join(ROOT, path);
@@ -19,19 +20,26 @@ const write = (path, content) => {
   writeFileSync(file, String(content));
 };
 
-const videos = readList('content/videos.json');
+// A video is shown once its files are there and content/site.json lists it as cleared after review.
+const site = readJson('content/site.json');
+const videos = readList('content/videos.json')
+  .filter(({ slug }) => site.clearedVideos.includes(slug) && ['mp4', 'jpg', 'vtt'].every(type => exists(`assets/video/${slug}.${type}`)));
+// The styles go into each page, so that the first paint needs one answer from the server and not two.
+const minify = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};,]) ?/g, '$1').replace(/;}/g, '}');
+const css = Object.fromEntries(['site', 'home', 'river'].map(name => [name, minify(readFileSync(join(ROOT, `assets/css/${name}.css`), 'utf8'))]));
+
 const content = {
-  site: { ...readJson('content/site.json'), hasVideos: videos.length > 0 },
+  site: { ...site, hasVideos: videos.length > 0, css },
   modules: inOrder(readList('content/modules.json')),
   videos,
-  shots: readList('assets/shots/index.json')
+  shots: readList('assets/shots/index.json').filter(({ file }) => exists(`assets/shots/${file}`))
 };
 
 const pages = [
   ['/', homePage(content)],
   ...(content.modules.length ? [['/modules/', modulesIndexPage(content)]] : []),
   ...content.modules.map(module => [`/modules/${module.slug}/`, modulePage(content, module)]),
-  ...(content.videos.length ? [['/how-to/', howToPage(content)]] : [])
+  ...(content.videos.length ? [['/videos/', videosPage(content)]] : [])
 ];
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

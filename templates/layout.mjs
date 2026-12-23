@@ -1,4 +1,4 @@
-import { html, jsonLd } from './html.mjs';
+import { html, jsonLd, raw } from './html.mjs';
 import { icon, mark } from './icons.mjs';
 
 export const ORIGIN = 'https://skanyxx.com';
@@ -8,12 +8,12 @@ const NAV = [
   ['/#architecture', 'How it works'],
   ['/#security', 'Security'],
   ['/#editions', 'Editions'],
-  ['/how-to/', 'How-to']
+  ['/videos/', 'Videos']
 ];
 
 const FOOT = [...NAV, ['/#faq', 'FAQ'], ['/#contact', 'Contact']];
 
-const shown = (links, site) => links.filter(([href]) => href !== '/how-to/' || site.hasVideos);
+const shown = (links, site) => links.filter(([href]) => href !== '/videos/' || site.hasVideos);
 
 export const demoLink = contact => `mailto:${contact.email}?subject=${encodeURIComponent(contact.subject)}`;
 
@@ -36,9 +36,8 @@ ${noindex ? html`<meta name="robots" content="noindex">` : html`<link rel="canon
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
-${styles.map(name => html`<link rel="stylesheet" href="/assets/css/${name}.css">
-`)}${styles.includes('river') && html`<noscript><style>.sky{display:none}body{background:#070807 url("/assets/river-still.jpg") center top / cover no-repeat fixed}</style></noscript>
-`}${data.map(jsonLd)}`;
+<style>${raw(styles.map(name => site.css[name]).join(''))}</style>
+${data.map(jsonLd)}`;
 
 const navLink = path => ([href, label]) =>
   html`<li><a href="${href}"${href === path ? html` aria-current="page"` : ''}>${label}</a></li>`;

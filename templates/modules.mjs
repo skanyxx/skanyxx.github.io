@@ -1,9 +1,8 @@
 import { html } from './html.mjs';
 import { groupIcon, icon } from './icons.mjs';
 import { breadcrumbs, contactBand, page } from './layout.mjs';
-import { player, shotFigure } from './media.mjs';
-
-export const GROUPS = ['Work', 'Agents', 'Knowledge', 'Govern', 'Operate'];
+import { playerWithChapters, shotFigure, videoOf } from './media.mjs';
+import { GROUPS } from './groups.mjs';
 
 const STATUS = {
   available: null,
@@ -81,7 +80,7 @@ const describe = module => {
 
 export const modulePage = ({ site, modules, videos, shots }, module) => {
   const related = module.related.map(slug => modules.find(other => other.slug === slug));
-  const video = videos.find(item => item.slug === module.video);
+  const video = videoOf(module, videos);
   const shot = shots.find(item => item.module === module.slug);
   const status = STATUS[module.status];
   return page({
@@ -89,6 +88,7 @@ export const modulePage = ({ site, modules, videos, shots }, module) => {
     path: modulePath(module),
     title: `${module.name} | Skanyxx, the workspace for AI agents`,
     description: describe(module),
+    scripts: video ? ['videos'] : [],
     data: [breadcrumbs([['Skanyxx', '/'], ['Modules', '/modules/'], [module.name, modulePath(module)]])],
     body: html`<div class="page-top" style="--shift:${(modules.indexOf(module) * 37) % 100}%"><div class="wrap page-head">
   <p class="crumbs"><a href="/modules/">Modules</a> / ${module.group}</p>
@@ -100,7 +100,12 @@ ${section('problem', 'The problem', html`<p class="large">${module.problem}</p>`
 ${section('purpose', 'What it is for', html`<div><p class="large">${module.summary}</p>
   <p class="audience"><strong>Who it is for</strong> ${module.audience}</p>
   ${terms(module.helps.map(({ who, text }) => [who, text]))}</div>`)}
-${video && html`<div class="wrap band">${player(video)}<p><a class="more" href="/how-to/#${video.slug}">${video.title}, with written steps ${icon('arrow')}</a></p></div>`}
+${video && html`<section class="wrap band" aria-labelledby="video-title">
+  <h2 id="video-title">See it being used</h2>
+  <p class="large watch-intro">${video.summary}</p>
+  ${playerWithChapters(video)}
+  <p><a class="more" href="/videos/">All videos ${icon('arrow')}</a></p>
+</section>`}
 ${shot && html`<div class="wrap">${shotFigure(shot)}</div>`}
 <section class="wrap band" aria-labelledby="can-title">
   <h2 id="can-title">What you can do</h2>
