@@ -8,7 +8,7 @@ const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(second
 
 const player = video => html`<video id="play-${video.slug}" controls preload="none" playsinline width="${VIDEO_SIZE.width}" height="${VIDEO_SIZE.height}" poster="/assets/video/${video.slug}.jpg" aria-label="${video.title}">
 <source src="/assets/video/${video.slug}.mp4" type="video/mp4">
-<track kind="captions" src="/assets/video/${video.slug}.vtt" srclang="en" label="English" default>
+<track kind="captions" src="/assets/video/${video.slug}.vtt" srclang="en" label="English">
 <a href="/assets/video/${video.slug}.mp4">Download the video</a>
 </video>`;
 

@@ -20,10 +20,12 @@ const write = (path, content) => {
   writeFileSync(file, String(content));
 };
 
-// A video is shown once its files are there and content/site.json lists it as cleared after review.
+// A video is shown once content/site.json lists it as cleared after review and its files are there. The home page keeps
+// the order of that list.
 const site = readJson('content/site.json');
-const videos = readList('content/videos.json')
-  .filter(({ slug }) => site.clearedVideos.includes(slug) && ['mp4', 'jpg', 'vtt'].every(type => exists(`assets/video/${slug}.${type}`)));
+const recorded = readList('content/videos.json');
+const videos = site.clearedVideos.flatMap(cleared => recorded.filter(({ slug }) => slug === cleared))
+  .filter(({ slug }) => ['mp4', 'jpg', 'vtt'].every(type => exists(`assets/video/${slug}.${type}`)));
 // The styles go into each page, so that the first paint needs one answer from the server and not two.
 const minify = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};,]) ?/g, '$1').replace(/;}/g, '}');
 const css = Object.fromEntries(['site', 'home', 'river'].map(name => [name, minify(readFileSync(join(ROOT, `assets/css/${name}.css`), 'utf8'))]));

@@ -104,7 +104,7 @@ ${video && html`<section class="wrap band" aria-labelledby="video-title">
   <h2 id="video-title">See it being used</h2>
   <p class="large watch-intro">${video.summary}</p>
   ${playerWithChapters(video)}
-  <p><a class="more" href="/videos/">All videos ${icon('arrow')}</a></p>
+  <p><a class="more" href="/videos/">More videos ${icon('arrow')}</a></p>
 </section>`}
 ${shot && html`<div class="wrap">${shotFigure(shot)}</div>`}
 <section class="wrap band" aria-labelledby="can-title">

@@ -58,13 +58,13 @@ export const videosPage = ({ site, modules, videos }) => {
   return page({
     site,
     path: PATH,
-    title: 'Skanyxx videos: the modules in use, step by step',
-    description: 'Screen recordings of Skanyxx, module by module: what each part is for, how to use it step by step, and why. With captions, chapters and written steps.',
+    title: 'Skanyxx videos: see it in use, step by step',
+    description: 'Screen recordings of Skanyxx in use: what a part is for, how to use it step by step, and why. With captions, chapters and written steps.',
     scripts: ['videos'],
     data: [breadcrumbs([['Skanyxx', '/'], ['Videos', PATH]]), ...videos.map(video => videoData(video, site))],
     body: html`<div class="page-top"><div class="wrap page-head">
   <h1>Videos</h1>
-  <p class="intro">Skanyxx being used, module by module. No sound: captions say what happens and why, and chapters jump to each part.</p>
+  <p class="intro">Skanyxx being used. No sound: captions say what happens and why, and chapters jump to each part.</p>
 </div></div>
 <nav class="wrap lesson-index" aria-label="Videos on this page">${groups.map(({ group, videos: list }) => html`<div><h2>${group}</h2><ul>${list.map(video => html`<li><a href="#${video.slug}">${icon('play')}<span>${video.title}</span> <span class="mono">${video.duration}</span></a></li>`)}</ul></div>`)}</nav>
 ${groups.map(({ group, videos: list }) => html`<section class="wrap band" aria-labelledby="group-${group}">

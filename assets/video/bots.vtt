@@ -1,0 +1,37 @@
+WEBVTT
+
+1
+00:00:00.050 --> 00:00:06.730 line:6%
+Ask an agent from your messenger. Bots is an add-on for that
+
+2
+00:00:06.780 --> 00:00:18.982 line:6%
+Choose where it lives: Telegram, Slack or Microsoft Teams
+
+3
+00:00:19.032 --> 00:00:24.055 line:6%
+The form has the steps. The token is stored encrypted
+
+4
+00:00:24.105 --> 00:00:27.922 line:6%
+In a direct message, linked people are answered with their own access
+
+5
+00:00:27.972 --> 00:00:33.013 line:6%
+Others are guests: a read-only agent, or none
+
+6
+00:00:33.063 --> 00:00:38.944 line:6%
+Limits for guests keep the number of questions in check
+
+7
+00:00:38.994 --> 00:00:42.854 line:6%
+Say in a few words how the bot should sound
+
+8
+00:00:42.904 --> 00:00:48.934 line:6%
+To go live, a bot needs a public https address. This demo has none
+
+9
+00:00:48.984 --> 00:00:55.884 line:6%
+With one, press Save bot and then Test connection

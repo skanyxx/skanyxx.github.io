@@ -24,7 +24,7 @@ const hero = (site, videos) => html`<section class="source">
     <h1>${site.home.headline} <em>${site.home.accent}</em></h1>
     <p class="intro">${site.home.lead}</p>
     <p class="actions"><a class="btn btn-lime" href="${demoLink(site.contact)}">Book a demo</a>
-    ${videos.length ? html`<a class="btn btn-line" href="/videos/">${icon('play')}Watch how it works</a>` : html`<a class="btn btn-line" href="/modules/">See the modules</a>`}</p>
+    ${videos.length ? html`<a class="btn btn-line" href="/videos/">${icon('play')}Watch it being used</a>` : html`<a class="btn btn-line" href="/modules/">See the modules</a>`}</p>
   </div>
 </section>`;
 
@@ -64,7 +64,7 @@ const modules = (site, all) => all.length > 0 && reach({ id: 'modules', river: 0
     ${moduleGroups(site, all, 'h3')}`);
 
 const howTo = videos => videos.length > 0 && reach({ id: 'videos', river: 0.83, wide: true }, html`<h2 id="videos-title">Watch it being used</h2>
-    ${more(['/videos/', 'All videos, with chapters and written steps'])}
+    ${more(['/videos/', 'Videos with chapters and written steps'])}
     ${videoCards(videos.slice(0, 6))}`);
 
 const edition = item => html`<li class="edition">
