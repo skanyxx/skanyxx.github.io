@@ -241,6 +241,7 @@ video { width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid v
 .chapters .mono { flex: none; min-width: 2.4rem; color: var(--lime); }
 .chapters strong { font-weight: 600; }
 .chapters p { padding-left: 3.3rem; color: var(--muted); font-size: 0.9375rem; }
+.chapters code { font: 400 0.875em/1.5 var(--mono); color: var(--text); overflow-wrap: anywhere; }
 @media (min-width: 64rem) {
   .watch:has(.chapters) { grid-template-columns: 8fr 4.5fr; align-items: start; }
   .watch-video { position: sticky; top: 6rem; }

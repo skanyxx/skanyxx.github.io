@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.050 --> 00:00:03.818 line:6%
+An agent needs a model. This is the list, with the default marked
+
+2
+00:00:03.868 --> 00:00:16.220 line:6%
+To add one, choose a provider. You use your own account
+
+3
+00:00:16.270 --> 00:00:21.374 line:6%
+Most providers need your API key. Once stored, it is never shown again
+
+4
+00:00:21.424 --> 00:00:27.319 line:6%
+Or run the model yourself. Then no key is needed
+
+5
+00:00:27.369 --> 00:00:35.967 line:6%
+Give the address of your own model server. This one is an example
+
+6
+00:00:36.017 --> 00:00:41.860 line:6%
+Ready: the settings were accepted. A first question tests the model
+
+7
+00:00:41.910 --> 00:00:45.983 line:6%
+Make default: new agents start on it. Agents you have keep their model
+
+8
+00:00:46.033 --> 00:00:51.729 line:6%
+Continue to Chat opens a first conversation

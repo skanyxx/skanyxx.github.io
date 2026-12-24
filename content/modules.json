@@ -2042,7 +2042,7 @@
       },
       {
         "title": "Export the numbers",
-        "text": "The owner can download the rows behind a view as CSV."
+        "text": "The owner can download the rows behind a view as CSV: the numbers for each day, with the person, the agent and the model. The file never has the text of a chat."
       },
       {
         "title": "Restore a lost chat",
@@ -2183,7 +2183,7 @@
       },
       {
         "title": "Check pods and deployments",
-        "text": "Connect a Kubernetes cluster directly to see the status, restarts and age of the workloads Skanyxx manages."
+        "text": "Connect a Kubernetes cluster directly to see its pods, with status, restarts and age, and its latest deployments. The page shows those that carry Skanyxx's label. You can add the label to your own."
       },
       {
         "title": "Connect with a guide",
@@ -2226,7 +2226,7 @@
       },
       {
         "who": "Security teams",
-        "text": "People look through Skanyxx with read-only tools, and Skanyxx holds the keys."
+        "text": "People look through Skanyxx with read-only tools and need no login to the cluster. If the tool server needs a token, Skanyxx keeps it encrypted."
       }
     ],
     "howItWorks": [
@@ -2254,7 +2254,7 @@
     "parts": [
       {
         "name": "Clusters & pods",
-        "text": "The state of clusters, pods and recent deployments."
+        "text": "The state of your clusters, and of the pods and deployments that carry Skanyxx's label."
       },
       {
         "name": "Pipelines",

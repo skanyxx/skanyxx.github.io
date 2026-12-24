@@ -12,8 +12,11 @@ const player = video => html`<video id="play-${video.slug}" controls preload="no
 <a href="/assets/video/${video.slug}.mp4">Download the video</a>
 </video>`;
 
+/** Text between backticks is something to type or copy, so it is set as code. */
+const withCode = text => text.split('`').map((part, i) => (i % 2 ? html`<code>${part}</code>` : part));
+
 /** Each chapter is a link into the file, so it works without a script; videos.js makes it jump in the player. */
-const chapters = video => video.chapters?.length > 0 && html`<ol class="chapters" aria-label="Chapters">${video.chapters.map(chapter => html`<li><a href="/assets/video/${video.slug}.mp4#t=${chapter.start}" data-seek="${chapter.start}" data-player="play-${video.slug}"><span class="mono">${clock(chapter.start)}</span><strong>${chapter.title}</strong></a><p>${chapter.text}</p></li>`)}</ol>`;
+const chapters = video => video.chapters?.length > 0 && html`<ol class="chapters" aria-label="Chapters">${video.chapters.map(chapter => html`<li><a href="/assets/video/${video.slug}.mp4#t=${chapter.start}" data-seek="${chapter.start}" data-player="play-${video.slug}"><span class="mono">${clock(chapter.start)}</span><strong>${chapter.title}</strong></a><p>${withCode(chapter.text)}</p></li>`)}</ol>`;
 
 /** The player with its chapters beside it. */
 export const playerWithChapters = video => html`<div class="watch"><div class="watch-video">${player(video)}</div>${chapters(video)}</div>`;

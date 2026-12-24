@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.050 --> 00:00:03.667 line:6%
+See what runs, without cluster access. Cloud is an add-on and only reads
+
+2
+00:00:03.717 --> 00:00:06.769 line:6%
+Choose the kind of server: a cluster, a cloud provider or your pipelines
+
+3
+00:00:06.819 --> 00:00:19.523 line:6%
+Each kind has a guide for a read-only setup
+
+4
+00:00:19.573 --> 00:00:26.855 line:6%
+Name the connection and say which part it may read
+
+5
+00:00:26.905 --> 00:00:31.825 line:6%
+Test makes one real read before anything is saved
+
+6
+00:00:31.875 --> 00:00:38.594 line:6%
+It worked. Check the summary and save
+
+7
+00:00:38.644 --> 00:00:45.837 line:6%
+Pods and deployments of the shop, read from the real demo cluster
+
+8
+00:00:45.887 --> 00:00:51.932 line:6%
+A person sees a connection only if they may use the tools it reads with

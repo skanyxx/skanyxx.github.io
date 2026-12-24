@@ -1,0 +1,37 @@
+WEBVTT
+
+1
+00:00:00.050 --> 00:00:10.789 line:6%
+Give agents a new ability, here searching documentation
+
+2
+00:00:10.839 --> 00:00:13.889 line:6%
+A name and an address are enough. This one is public and needs no key
+
+3
+00:00:13.939 --> 00:00:22.565 line:6%
+Agents call it through the tool gateway, which checks and records each call
+
+4
+00:00:22.615 --> 00:00:26.461 line:6%
+Skanyxx reads which tools the server offers
+
+5
+00:00:26.511 --> 00:00:35.405 line:6%
+In the agent form, tick only the tool this agent needs
+
+6
+00:00:35.455 --> 00:00:44.774 line:6%
+Ask the agent. It looks the answer up with the new tool
+
+7
+00:00:44.824 --> 00:00:48.830 line:6%
+The answer names the page it was found on
+
+8
+00:00:48.880 --> 00:00:56.967 line:6%
+The audit shows which tool was called and for whom
+
+9
+00:00:57.017 --> 00:01:05.556 line:6%
+Open the entry to see the agent. The question itself is not kept
