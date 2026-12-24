@@ -44,6 +44,7 @@ body::before { content: ""; z-index: -2; background: url("/assets/river-still.jp
 
 .reach-flow { position: relative; padding-block: 13vh 8vh; }
 .reach-flow .words { width: min(100%, 36rem); margin-bottom: 3.5rem; }
+.reach-flow .more { margin-top: 0.75rem; }
 .reach-flow .flow-view { background: none; }
 
 .questions, .reach-wide .cards, .reach-wide .group:first-of-type { margin-top: 2.25rem; }

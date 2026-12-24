@@ -4,7 +4,7 @@ import { ORIGIN, contactBand, demoLink, page } from './layout.mjs';
 import { heroFlow } from './flow.mjs';
 import { motionButton, riverCanvas } from './river.mjs';
 import { moduleGroups } from './modules.mjs';
-import { shotFigure } from './media.mjs';
+import { shotFigure, videoOf } from './media.mjs';
 import { videoCards } from './videos.mjs';
 
 const tag = text => text && html` <span class="tag">${text}</span>`;
@@ -37,8 +37,8 @@ const story = ({ id, river, icons, part }) => reach({ id, river, icons }, html`<
 
 const people = ({ title, items }) => reach({ id: 'product', river: 0.24, icons: ['ai'] }, html`<h2 id="product-title">${title}</h2>${list(items)}`);
 
-const flowSection = ({ title, intro, link }, shot) => html`<section class="reach-flow" id="workflows" aria-labelledby="workflows-title" data-river="0.82">
-  <div class="wrap"><div class="words" data-quiet><h2 id="workflows-title">${title}</h2><p class="intro">${intro}</p>${more(link)}</div></div>
+const flowSection = ({ title, intro, link, watch }, video, shot) => html`<section class="reach-flow" id="workflows" aria-labelledby="workflows-title" data-river="0.82">
+  <div class="wrap"><div class="words" data-quiet><h2 id="workflows-title">${title}</h2><p class="intro">${intro}</p>${more(link)}${video && more([`/videos/#${video.slug}`, watch])}</div></div>
   ${heroFlow}
   ${shot && html`<div class="wrap">${shotFigure(shot)}</div>`}
 </section>`;
@@ -121,7 +121,7 @@ ${story({ id: 'models', river: 0.72, icons: ['claude', 'googlegemini'], part: si
 ${story({ id: 'memory', river: 0.27, icons: ['rag', 'database', 'document'], part: site.memory })}
 ${story({ id: 'studio', river: 0.73, icons: ['git', 'csharp', 'go', 'dotnet'], part: site.studio })}
 ${story({ id: 'tickets', river: 0.27, icons: ['python', 'typescript', 'java', 'rust'], part: site.tickets })}
-${flowSection(site.flow, shots.find(shot => shot.module === 'workflows'))}
+${flowSection(site.flow, videoOf(all.find(module => module.slug === 'workflows'), videos), shots.find(shot => shot.module === 'workflows'))}
 ${architecture(site.planes, site.deploy)}
 ${governance(site.governance)}
 ${security(site.security)}

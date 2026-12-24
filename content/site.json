@@ -2,6 +2,7 @@
   "published": "2026-12-23",
   "clearedVideos": {
     "first-chat": "29c035aa39cdd1d385dc9c0013c386eaa43ec074",
+    "build-a-flow": "6f46fe27241466030672a606a9f17d2479a1a7f0",
     "company-memory": "15ae0ca3ae5321bc76a0fcb2adb4c6281dc1afb9",
     "create-an-agent": "78f71f7d380ec28f985aa4f6953fc595dd2e78d8",
     "access-and-audit": "298412432d18d9cf75a76d6c9d8a944f8478e606",
@@ -297,7 +298,8 @@
     "link": [
       "/modules/workflows/",
       "What a flow can do"
-    ]
+    ],
+    "watch": "Watch a real run in Skanyxx"
   },
   "trademarks": "Product names and logos on this site are trademarks of their owners. Showing them does not mean that they endorse Skanyxx."
 }
