@@ -8,7 +8,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 
 const ROOT = import.meta.dirname;
 const PUBLIC_EMAIL = 'support@skanyxx.com';
-const PRIVATE = ['content/videos.json']; // also holds the texts of videos that are not cleared
+const PRIVATE = ['content/videos.json', 'assets/shots/index.json']; // also hold the texts of what is not cleared
 const VIDEO_TYPES = ['mp4', 'jpg', 'vtt'];
 
 // Anything that is not named here stops the release, so a new kind of file needs a decision first.
@@ -20,7 +20,8 @@ const PUBLIC = [
   /^tools\/og\.html$/,
   /^assets\/[\w-]+\.(svg|png|jpg|md|txt)$/,
   /^assets\/(css|js|fonts|licenses)\/[\w.-]+\.(css|js|woff2|txt)$/,
-  /^assets\/video\/[a-z0-9-]+\.(mp4|jpg|vtt)$/
+  /^assets\/video\/[a-z0-9-]+\.(mp4|jpg|vtt)$/,
+  /^assets\/shots\/[a-z0-9-]+\.webp$/
 ];
 const EMAIL = /[\w.%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;
 const LOCAL_PATH = /\/(Users|home|private|tmp)\/|file:\/\/|[A-Z]:\\Users/;
@@ -72,9 +73,18 @@ const checkVideos = () => {
   });
   files().filter(path => path.startsWith('assets/video/') && !(path.split('/')[2].replace(/\.\w+$/, '') in cleared))
     .forEach(path => rmSync(join(folder, path)));
-  PRIVATE.forEach(path => rmSync(join(folder, path)));
 
   return held;
+};
+
+const checkShots = () => {
+  const cleared = json('content/site.json').clearedShots;
+  Object.entries(cleared).forEach(([file, picture]) => {
+    const path = `assets/shots/${file}`;
+    if (!existsSync(join(folder, path))) problems.push(`${path}: missing, but the screenshot is cleared`);
+    else if (hash(path) !== picture) problems.push(`${path}: not the screenshot that was cleared`);
+  });
+  files().filter(path => path.startsWith('assets/shots/') && !(basename(path) in cleared)).forEach(path => rmSync(join(folder, path)));
 };
 
 const checkFiles = held => {
@@ -100,7 +110,10 @@ const checkFiles = held => {
 
 try {
   prepare();
-  checkFiles(checkVideos());
+  const held = checkVideos();
+  checkShots();
+  PRIVATE.forEach(path => rmSync(join(folder, path), { force: true }));
+  checkFiles(held);
   run('check.mjs');
 } catch (error) {
   problems.push(`${error.stderr?.length ? error.stderr : error.message}`.trim());
@@ -114,6 +127,8 @@ if (problems.length) {
 if (existsSync(target)) rmdirSync(target);
 renameSync(folder, target);
 const released = readdirSync(target, { recursive: true, withFileTypes: true }).filter(entry => !entry.isDirectory());
+const names = type => released.filter(({ name }) => name.endsWith(type)).map(({ name }) => name.slice(0, -type.length)).sort().join(', ') || 'none';
 console.log(`Released ${`${git('log', '-1', '--format=%h %s')}`.trim()}
 ${released.length} files in ${target}
-Videos: ${released.filter(({ name }) => name.endsWith('.mp4')).map(({ name }) => name.slice(0, -4)).join(', ') || 'none'}`);
+Videos: ${names('.mp4')}
+Screenshots: ${names('.webp')}`);

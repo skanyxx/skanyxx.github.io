@@ -23,7 +23,7 @@ Commit the generated pages together with their sources. The same content always 
 | `content/modules.json` | One entry per module page |
 | `content/videos.json` | The videos: summary, chapters and written steps |
 | `assets/video/` | `<slug>.mp4`, `<slug>.jpg` (poster) and `<slug>.vtt` (captions) |
-| `assets/shots/` | Screenshots; `index.json` says which module each belongs to |
+| `assets/shots/` | Screenshots; `index.json` says which module each belongs to; shown once `clearedShots` in `content/site.json` names them |
 | `templates/` | The page templates |
 | `assets/js/river*.js` | The star river: course, shapes, shaders, drawing |
 | `assets/css`, `assets/js`, `assets/fonts` | Styles, the example flow, fonts |
@@ -39,12 +39,14 @@ page is left out. `assets/og.png` is a 1200 × 630 screenshot of `tools/og.html`
 node release.mjs ../skanyxx-release    # a new folder with the last commit, as it may be published
 ```
 
-It leaves out `content/videos.json` and the files of videos that are not cleared. It writes nothing when the pages are
+It leaves out `content/videos.json`, `assets/shots/index.json` and the files of videos and screenshots that are not
+cleared. It writes nothing when the pages are
 not up to date, a file is not on its list of public files, or it finds another e-mail address, a local path or a video
-that is not cleared. In `clearedVideos` each video has the `shasum` of the film that was reviewed, so a film replaced
-after its review stops the release too.
+that is not cleared. In `clearedVideos` and `clearedShots` each entry has the `shasum` of the file that was reviewed,
+so a film or picture replaced after its review stops the release too.
 
-Build only in the working repository: a published copy has no `content/videos.json`, so a build there drops the videos.
+Build only in the working repository: a published copy lacks those two lists, so a build there drops the videos
+and screenshots.
 
 ## Licences
 

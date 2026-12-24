@@ -81,7 +81,7 @@ const describe = module => {
 export const modulePage = ({ site, modules, videos, shots }, module) => {
   const related = module.related.map(slug => modules.find(other => other.slug === slug));
   const video = videoOf(module, videos);
-  const shot = shots.find(item => item.module === module.slug);
+  const pictures = shots.filter(item => item.module === module.slug);
   const status = STATUS[module.status];
   return page({
     site,
@@ -106,7 +106,7 @@ ${video && html`<section class="wrap band" aria-labelledby="video-title">
   ${playerWithChapters(video)}
   <p><a class="more" href="/videos/">More videos ${icon('arrow')}</a></p>
 </section>`}
-${shot && html`<div class="wrap">${shotFigure(shot)}</div>`}
+${pictures.length > 0 && html`<div class="wrap">${pictures.map(shotFigure)}</div>`}
 <section class="wrap band" aria-labelledby="can-title">
   <h2 id="can-title">What you can do</h2>
   <ul class="cells cells-3">${module.capabilities.map(item => html`<li><h3>${item.title}</h3><p>${item.text}</p></li>`)}</ul>

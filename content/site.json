@@ -13,7 +13,17 @@
     "tool-servers": "3c09fa3e0426ba9dcb4ad1a84e004b9a7c3b51d7",
     "quotas": "c297dc6f22ea34a209f0f9d08814ccfc62eb28e1",
     "cloud": "a044af92475d330f760a22c3f32c88bd49081483",
-    "runtime": "9713e30539fd119852339551d7de3b019b70c341"
+    "runtime": "9713e30539fd119852339551d7de3b019b70c341",
+    "chat-context": "ebacc963330d6054f590d4a0c3d6499b61bc8f8f",
+    "data-tools": "c45569ee7ae1115aae1088d02cad619908a75782"
+  },
+  "clearedShots": {
+    "chat.webp": "3a4d84b4876e0d069c47c5b42f70c08457431207",
+    "workflows.webp": "1c4ef4f63c322f91f2f3a5551083012d267528ab",
+    "agents-list.webp": "3e68a9b995b4c737ade0d0d852f740d03d096525",
+    "agents.webp": "649967baa04ab7f917c3b9637d5b83f47880b994",
+    "memory.webp": "50a975eec543fa0a8aca10f993a306b0c9884d20",
+    "identity.webp": "0066a09abc6ea136a4a9ba5ecbcbd87dfdcb69ab"
   },
   "ogAlt": "Skanyxx: put agents to work, keep the last word.",
   "home": {
@@ -285,7 +295,7 @@
     "points": [
       "Approve the plan before any code is written.",
       "With the Cloud tools add-on, a failed CI check goes back to the coding agent with the end of the log.",
-      "Review rules make your standards part of every review."
+      "Review rules bring your standards into the reviews of code changes."
     ],
     "link": [
       "/modules/tickets/",

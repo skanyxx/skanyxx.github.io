@@ -20,7 +20,7 @@ const write = (path, content) => {
   writeFileSync(file, String(content));
 };
 
-// A video is shown once content/site.json lists it as cleared after review and its files are there. The home page keeps
+// A video or a screenshot is shown once content/site.json lists it as cleared after review and its files are there. The home page keeps
 // the order of that list.
 const site = readJson('content/site.json');
 const recorded = readList('content/videos.json');
@@ -34,7 +34,7 @@ const content = {
   site: { ...site, hasVideos: videos.length > 0, css },
   modules: inOrder(readList('content/modules.json')),
   videos,
-  shots: readList('assets/shots/index.json').filter(({ file }) => exists(`assets/shots/${file}`))
+  shots: readList('assets/shots/index.json').filter(({ file }) => file in site.clearedShots && exists(`assets/shots/${file}`))
 };
 
 const pages = [

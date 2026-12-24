@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.550 --> 00:00:05.638 line:6%
+No need to look up the rule first: a new chat brings it along
+
+2
+00:00:05.688 --> 00:00:12.184 line:6%
+Two switches decide: Library cards that match, and earlier chats
+
+3
+00:00:12.234 --> 00:00:22.534 line:6%
+Ask in your own words
+
+4
+00:00:22.584 --> 00:00:26.704 line:6%
+Under the answer you see which cards went along
+
+5
+00:00:26.754 --> 00:00:30.076 line:6%
+Click the token count to see what the model read
+
+6
+00:00:30.126 --> 00:00:37.090 line:6%
+Tools, instructions, cards and history. Most parts are estimates
+
+7
+00:00:37.140 --> 00:00:47.029 line:6%
+The same question in a new chat comes back from a saved answer
+
+8
+00:00:47.079 --> 00:00:56.804 line:6%
+It used no model tokens. For a fresh answer, ask the model again
