@@ -48,7 +48,7 @@ const files = () => readdirSync(folder, { recursive: true, withFileTypes: true }
   .sort();
 const read = path => readFileSync(join(folder, path));
 const json = path => JSON.parse(read(path));
-const hash = path => createHash('sha1').update(read(path)).digest('hex');
+const hash = path => createHash('sha256').update(read(path)).digest('hex');
 const run = script => execFileSync(process.execPath, [script], { cwd: folder, stdio: 'pipe' });
 
 const prepare = () => {

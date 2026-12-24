@@ -41,13 +41,13 @@ node release.mjs ../skanyxx-release    # a new folder with the last commit, as i
 ```
 
 It leaves out `content/videos.json`, `assets/shots/index.json` and the files of videos and screenshots that are not
-cleared. It writes nothing when the pages are
-not up to date, a file is not on its list of public files, or it finds another e-mail address, a local path or a video
-that is not cleared. In `clearedVideos` and `clearedShots` each entry has the `shasum` of the file that was reviewed,
-so a film or picture replaced after its review stops the release too.
+cleared. It writes nothing when the pages are not up to date, a file is not on its list of public files, or it finds
+another e-mail address, a local path or a video that is not cleared. In `clearedVideos` and `clearedShots` each entry
+has the SHA-256 (`shasum -a 256`) of the file that was reviewed, so a film or picture replaced after its review stops
+the release too.
 
-Build only in the working repository: a published copy lacks those two lists, so a build there drops the videos
-and screenshots.
+Build only in the working repository: a published copy lacks those two lists, so a build there drops the videos and
+screenshots.
 
 ## Licences
 
