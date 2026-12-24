@@ -8,14 +8,14 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 
 const ROOT = import.meta.dirname;
 const PUBLIC_EMAIL = 'support@skanyxx.com';
-const PRIVATE = ['content/videos.json', 'assets/shots/index.json']; // also hold the texts of what is not cleared
+const PRIVATE = ['content/videos.json', 'content/scenarios.json', 'assets/shots/index.json']; // also hold the texts of what is not cleared
 const VIDEO_TYPES = ['mp4', 'jpg', 'vtt'];
 
 // Anything that is not named here stops the release, so a new kind of file needs a decision first.
 const PUBLIC = [
-  /^(\.nojekyll|CNAME|README\.md|favicon\.ico|robots\.txt|sitemap\.xml|404\.html|index\.html|(build|check|release)\.mjs)$/,
-  /^(modules|videos)\/([a-z0-9-]+\/)?index\.html$/,
-  /^content\/(modules|site)\.json$/,
+  /^(\.nojekyll|CNAME|README\.md|favicon\.ico|robots\.txt|sitemap\.xml|404\.html|index\.html|(build|check|release|clear-scenarios)\.mjs)$/,
+  /^(modules|videos|scenarios)\/([a-z0-9-]+\/)?index\.html$/,
+  /^content\/(modules|site|cleared-scenarios)\.json$/,
   /^templates\/[a-z-]+\.mjs$/,
   /^tools\/og\.html$/,
   /^assets\/[\w-]+\.(svg|png|jpg|md|txt)$/,
@@ -64,7 +64,8 @@ const prepare = () => {
 
 const checkVideos = () => {
   const cleared = json('content/site.json').clearedVideos;
-  const held = json('content/videos.json').filter(({ slug }) => !(slug in cleared));
+  const held = json('content/videos.json').filter(({ slug }) => !(slug in cleared))
+    .map(({ slug, summary }) => ({ name: `the video ${slug}`, signs: [`/video/${slug}.`, summary] }));
 
   Object.entries(cleared).forEach(([slug, film]) => {
     const missing = VIDEO_TYPES.map(type => `assets/video/${slug}.${type}`).filter(path => !existsSync(join(folder, path)));
@@ -75,6 +76,14 @@ const checkVideos = () => {
     .forEach(path => rmSync(join(folder, path)));
 
   return held;
+};
+
+/** The build shows only cleared scenarios; this makes sure that nothing else tells of the others. */
+const heldScenarios = () => {
+  if (!existsSync(join(folder, 'content/scenarios.json'))) return [];
+  const cleared = json('content/cleared-scenarios.json');
+  return json('content/scenarios.json').scenarios.filter(({ id }) => !(id in cleared))
+    .map(({ id, problem }) => ({ name: `the scenario ${id}`, signs: [`/scenarios/${id}/`, problem] }));
 };
 
 const checkShots = () => {
@@ -103,14 +112,14 @@ const checkFiles = held => {
     if (emails.size) problems.push(`${path}: ${emails.size} e-mail address(es) other than ${PUBLIC_EMAIL}`);
     const local = text.match(LOCAL_PATH);
     if (local) problems.push(`${path}: a local path (${local[0]})`);
-    held.filter(({ slug, summary }) => text.includes(`/video/${slug}.`) || text.includes(summary))
-      .forEach(({ slug }) => problems.push(`${path}: shows the video ${slug}, which is not cleared`));
+    held.filter(({ signs }) => signs.some(sign => text.includes(sign)))
+      .forEach(({ name }) => problems.push(`${path}: shows ${name}, which is not cleared`));
   });
 };
 
 try {
   prepare();
-  const held = checkVideos();
+  const held = [...checkVideos(), ...heldScenarios()];
   checkShots();
   PRIVATE.forEach(path => rmSync(join(folder, path), { force: true }));
   checkFiles(held);

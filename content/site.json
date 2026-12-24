@@ -28,6 +28,15 @@
     "tickets.webp": "1e720d91243dc5c382c592f398bbf7efe9164b21401a3dd29e849568c59d2d24"
   },
   "ogAlt": "Skanyxx: put agents to work, keep the last word.",
+  "scenarios": {
+    "title": "What you can do with Skanyxx",
+    "intro": "Pick an example and play it. It stops where a person decides, and that is you.",
+    "editionNote": "Workflows, schedules, tickets, templates, plugins and quotas are part of the Business edition.",
+    "endsNote": "Where a picture shows two ends, the product has one last step that gives the result of the way taken.",
+    "business": ["workflows", "schedules", "tickets", "quotas", "analytics"],
+    "first": "release-check",
+    "home": ["slack-question", "youtube-publish", "ticket-to-change", "refund-question", "correct-an-answer"]
+  },
   "home": {
     "title": "Skanyxx: build, run and govern your company's AI agents",
     "description": "Skanyxx is a company workspace for AI agents on kagent. Build, run and govern them with one shared company memory, in your own environment.",
@@ -312,7 +321,8 @@
       "/modules/workflows/",
       "What a flow can do"
     ],
-    "watch": "Watch a real run in Skanyxx"
+    "watch": "Watch a real run in Skanyxx",
+    "more": "More flows you can play"
   },
   "trademarks": "Product names and logos on this site are trademarks of their owners. Showing them does not mean that they endorse Skanyxx."
 }

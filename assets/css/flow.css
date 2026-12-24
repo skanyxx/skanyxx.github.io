@@ -1,0 +1,91 @@
+/* The run: one unit (--u) is a stage pixel, scaled to the space there is */
+.flow { border-top: 1px solid var(--line); }
+.flow-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.75rem; width: 100%; max-width: 90rem; min-height: 3.75rem; margin-inline: auto; padding: 0.5rem var(--gutter); font: 400 0.8125rem/1.5 var(--mono); color: var(--muted); }
+.flow-strip strong { font: 600 0.9375rem/1.5 var(--sans); color: var(--text); }
+.flow-strip b { font-weight: 400; color: var(--text); }
+.flow-status::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.55rem; border-radius: 50%; background: var(--state, var(--lime)); }
+.flow-status { color: var(--text); }
+.flow-tools { display: flex; gap: 0.5rem; margin-left: auto; }
+.flow button { min-height: 2rem; padding: 0.2rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--raised); color: var(--text); }
+.flow button:hover { border-color: var(--lime); }
+.flow-view { position: relative; padding: 1rem var(--gutter) 3rem; }
+.flow-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 9%, #000 94%, transparent); mask-composite: intersect; }
+.stage { --u: calc(100cqw / var(--st)); position: relative; max-width: 27.5rem; margin-inline: auto; container-type: inline-size; aspect-ratio: var(--st) / var(--sv); }
+.stage > * { position: absolute; }
+.stage ol { inset: 0; }
+.links { inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.links-wide { display: none; }
+.links [data-state="idle"] { stroke-dasharray: 4 5; }
+.links [data-state="dim"] { stroke-dasharray: 2 6; opacity: 0.6; }
+.links [data-state="done"] { stroke: rgb(205 250 76 / 0.5); }
+.links [data-state="active"] { stroke: var(--lime); }
+.links .join { fill: var(--ink); }
+
+.node, .zone { left: calc(var(--tx) * var(--u)); top: calc(var(--ty) * var(--u)); width: calc(var(--tw) * var(--u)); height: calc(var(--th) * var(--u)); }
+.link-label { left: calc(var(--tx) * var(--u)); top: calc(var(--ty) * var(--u)); transform: translate(-50%, -50%); padding: 0 calc(6 * var(--u)); border: 1px solid var(--line-strong); border-radius: 5px; background: var(--ink); font: 400 calc(12 * var(--u))/1.6 var(--mono); color: var(--text); }
+.link-label[data-state="dim"] { border-style: dashed; color: var(--muted); }
+.zone { border: 1px solid var(--line-strong); border-radius: 14px; background: rgb(15 17 14 / 0.6); }
+.zone-loop, .zone-group { border-style: dashed; }
+.links .back { stroke-dasharray: 4 5; stroke: rgb(205 250 76 / 0.45); }
+.zone span { position: absolute; top: calc(7 * var(--u)); left: calc(12 * var(--u)); font: 400 calc(11.5 * var(--u))/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
+
+.node {
+  --state: var(--line-strong);
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: flex-start;
+  gap: calc(9 * var(--u));
+  padding: calc(9 * var(--u)) calc(11 * var(--u));
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--raised);
+  transition: border-color 0.4s, box-shadow 0.6s;
+}
+.node .node-icon { width: calc(28 * var(--u)); height: calc(28 * var(--u)); color: var(--text); }
+.node .icon { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+.node-body { display: grid; flex: 1; min-width: 0; font-size: calc(12.5 * var(--u)); line-height: 1.35; }
+.node strong, .node-sub, .node-word { overflow-wrap: anywhere; }
+.node strong { font-size: calc(14 * var(--u)); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.node-sub { color: var(--muted); }
+.node-word { display: flex; align-items: center; gap: calc(6 * var(--u)); color: var(--text); }
+.node-word::before { content: ""; width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: var(--state); }
+.kind-start.node, .kind-output.node { border-radius: 99px; }
+.kind-output.node { border: 3px double var(--line-strong); padding-inline: calc(14 * var(--u)); }
+.kind-start.node { align-items: center; justify-content: center; padding-block: 0; }
+.node:is(.kind-start, .kind-output) .node-icon { display: none; }
+.kind-start .node-body { flex: none; max-width: 100%; text-align: center; }
+.node[data-state="succeeded"] { --state: var(--lime); border-color: rgb(205 250 76 / 0.42); }
+.node[data-state="running"] { --state: var(--lime); border-color: var(--lime); box-shadow: 0 0 calc(44 * var(--u)) rgb(205 250 76 / 0.3); }
+.node[data-state="waiting"], .flow-status[data-state="waiting"] { --state: var(--amber); }
+.node[data-state="waiting"] { border-color: var(--amber); box-shadow: 0 0 calc(54 * var(--u)) rgb(255 184 77 / 0.24); }
+.node[data-state="failed"], .flow-status[data-state="failed"] { --state: var(--red); }
+.node[data-state="failed"] { border-color: var(--red); }
+.node[data-state="not-taken"] { border-style: dashed; background: var(--ink); }
+.node[data-state="not-taken"] strong { color: var(--muted); font-weight: 400; }
+.node[data-state="not-taken"] .node-icon { background: none; color: var(--dim); }
+.node-decide { display: flex; flex-basis: 100%; gap: calc(8 * var(--u)); }
+.flow .node-decide button { flex: 1; min-height: max(1.75rem, calc(30 * var(--u))); padding: 0 calc(8 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 600; }
+.flow .node-decide [data-decide="approve"] { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.flow .node-decide [data-decide="approve"]:hover { background: #dcff72; }
+
+@media (max-width: 77.45rem) {
+  .t-stacked .node-body { flex: 1 0 100%; }
+  .t-stacked { row-gap: calc(5 * var(--u)); }
+}
+
+@media (min-width: 77.5rem) {
+  .w-stacked .node-body { flex: 1 0 100%; }
+  .w-stacked { row-gap: calc(5 * var(--u)); }
+  .flow-view { padding-inline: clamp(1.5rem, 3.4vw, 3.5rem); }
+  .stage { --u: calc(100cqw / var(--sw)); max-width: 95rem; aspect-ratio: var(--sw) / var(--sh); }
+  .links-tall { display: none; }
+  .links-wide { display: block; }
+  .node, .zone { left: calc(var(--wx) * var(--u)); top: calc(var(--wy) * var(--u)); width: calc(var(--ww) * var(--u)); height: calc(var(--wh) * var(--u)); }
+  .link-label { left: calc(var(--wx) * var(--u)); top: calc(var(--wy) * var(--u)); }
+}
+
+/* Without the script there is no canvas light: a plain dotted sheet stands in */
+.flow:not(.is-lit) .flow-view { background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 1.4px) 0 0 / 24px 24px; }
+

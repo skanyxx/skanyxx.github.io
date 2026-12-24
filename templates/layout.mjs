@@ -4,6 +4,7 @@ import { icon, mark } from './icons.mjs';
 export const ORIGIN = 'https://skanyxx.com';
 
 const NAV = [
+  ['/scenarios/', 'Scenarios'],
   ['/modules/', 'Modules'],
   ['/#architecture', 'How it works'],
   ['/#security', 'Security'],
@@ -13,7 +14,7 @@ const NAV = [
 
 const FOOT = [...NAV, ['/#faq', 'FAQ'], ['/#contact', 'Contact']];
 
-const shown = (links, site) => links.filter(([href]) => href !== '/videos/' || site.hasVideos);
+const shown = (links, site) => links.filter(([href]) => !site.hidden.includes(href));
 
 export const demoLink = contact => `mailto:${contact.email}?subject=${encodeURIComponent(contact.subject)}`;
 

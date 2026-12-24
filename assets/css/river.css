@@ -10,7 +10,7 @@ body::before { content: ""; z-index: -2; background: url("/assets/river-still.jp
 .motion { min-height: 2.6rem; padding: 0.3rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius); background: none; font-size: 0.9375rem; color: var(--muted); white-space: nowrap; }
 .motion:hover { border-color: var(--line-strong); color: var(--text); }
 .menu .motion { width: 100%; margin-top: 1.25rem; color: var(--text); }
-@media (max-width: 56rem) { .bar > .motion { display: none; } }
+@media (max-width: 66rem) { .bar > .motion { display: none; } }
 .top { background: linear-gradient(rgb(7 8 7 / 0.98), rgb(7 8 7 / 0.96)); }
 
 .source, .reach { display: flex; width: 100%; max-width: 100rem; margin-inline: auto; padding-inline: var(--gutter); }

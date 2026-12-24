@@ -3,6 +3,8 @@ import { groupIcon, icon } from './icons.mjs';
 import { breadcrumbs, contactBand, page } from './layout.mjs';
 import { playerWithChapters, shotFigure, videoOf } from './media.mjs';
 import { GROUPS } from './groups.mjs';
+import { section } from './parts.mjs';
+import { mixOf, scenarioCards } from './scenario-cards.mjs';
 
 const STATUS = {
   available: null,
@@ -58,11 +60,6 @@ const relatedMap = (module, related) => {
 </section>`;
 };
 
-const section = (id, title, content, className = '') => html`<section class="wrap band split ${className}" aria-labelledby="${id}-title">
-  <h2 id="${id}-title">${title}</h2>
-  ${content}
-</section>`;
-
 const terms = items => html`<dl class="terms">${items.map(([term, text]) => html`<div><dt>${term}</dt><dd>${text}</dd></div>`)}</dl>`;
 
 const neighbours = (module, ordered) => {
@@ -78,16 +75,23 @@ const describe = module => {
   return `${full.slice(0, 157).replace(/\s+\S*$/, '').replace(/[.,;:]$/, '')}…`;
 };
 
-export const modulePage = ({ site, modules, videos, shots }, module) => {
+const MOST_SCENARIOS = 6;
+
+export const modulePage = ({ site, modules, videos, shots, scenarios }, module) => {
   const related = module.related.map(slug => modules.find(other => other.slug === slug));
   const video = videoOf(module, videos);
   const pictures = shots.filter(item => item.module === module.slug);
   const status = STATUS[module.status];
+  // Those where the module comes first in the list are the ones it is most about.
+  const most = scenarios.filter(scenario => scenario.modules[0] === module.slug);
+  const also = scenarios.filter(scenario => scenario.modules.indexOf(module.slug) > 0);
+  const examples = [...mixOf(most, MOST_SCENARIOS), ...mixOf(also, MOST_SCENARIOS)].slice(0, MOST_SCENARIOS);
   return page({
     site,
     path: modulePath(module),
     title: `${module.name} | Skanyxx, the workspace for AI agents`,
     description: describe(module),
+    styles: examples.length > 0 ? ['scenarios'] : [],
     scripts: [...(video ? ['videos'] : []), ...(pictures.length > 0 ? ['shots'] : [])],
     data: [breadcrumbs([['Skanyxx', '/'], ['Modules', '/modules/'], [module.name, modulePath(module)]])],
     body: html`<div class="page-top" style="--shift:${(modules.indexOf(module) * 37) % 100}%"><div class="wrap page-head">
@@ -111,6 +115,11 @@ ${pictures.length > 0 && html`<div class="wrap">${pictures.map(shotFigure)}</div
   <h2 id="can-title">What you can do</h2>
   <ul class="cells cells-3">${module.capabilities.map(item => html`<li><h3>${item.title}</h3><p>${item.text}</p></li>`)}</ul>
 </section>
+${examples.length > 0 && html`<section class="wrap band" aria-labelledby="examples-title">
+  <h2 id="examples-title">Example flows with ${module.name}</h2>
+  ${scenarioCards(examples)}
+  <p class="after-cards"><a class="more" href="/scenarios/">All scenarios ${icon('arrow')}</a></p>
+</section>`}
 ${section('parts', 'Its parts', terms(module.parts.map(({ name, text }) => [name, text])))}
 ${section('inside', 'How it works inside', html`<ol class="inside">${module.howItWorks.map(step => html`<li><h3>${step.title}</h3><p>${step.text}</p></li>`)}</ol>`)}
 ${section('technologies', 'Technologies', terms(module.technologies.map(({ name, role }) => [name, role])))}

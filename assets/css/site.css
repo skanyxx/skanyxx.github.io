@@ -125,7 +125,7 @@ p { text-wrap: pretty; }
 .menu nav { position: absolute; inset: 100% 0 auto; padding: 0.5rem var(--gutter) 1.5rem; background: var(--ink); border-block: 1px solid var(--line); }
 .menu nav a { display: block; padding: 0.85rem 0; font-size: 1.25rem; text-decoration: none; border-bottom: 1px solid var(--line); }
 .menu nav li:last-child a { border: 0; }
-@media (max-width: 56rem) {
+@media (max-width: 66rem) {
   .bar-links, .bar-demo { display: none; }
   .menu { display: block; }
 }

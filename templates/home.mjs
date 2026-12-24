@@ -1,7 +1,9 @@
 import { html } from './html.mjs';
 import { icon } from './icons.mjs';
 import { ORIGIN, contactBand, demoLink, page } from './layout.mjs';
-import { heroFlow } from './flow.mjs';
+import { flowPlayer } from './flow.mjs';
+import { releaseCheck } from './release-check.mjs';
+import { scenarioCards } from './scenario-cards.mjs';
 import { motionButton, riverCanvas } from './river.mjs';
 import { moduleGroups } from './modules.mjs';
 import { shotFigure, videoOf } from './media.mjs';
@@ -39,9 +41,12 @@ const story = ({ id, river, icons, part, video }) => reach({ id, river, icons },
 
 const people = ({ title, items }) => reach({ id: 'product', river: 0.24, icons: ['ai'] }, html`<h2 id="product-title">${title}</h2>${list(items)}`);
 
-const flowSection = ({ title, intro, link, watch }, video, shot) => html`<section class="reach-flow" id="workflows" aria-labelledby="workflows-title" data-river="0.82">
+const releaseFlow = flowPlayer(releaseCheck, { label: 'Example of a flow run', tools: html`<button type="button" data-again hidden>Run it again</button>` });
+
+const flowSection = ({ title, intro, link, watch, more: moreTitle }, video, shot, scenarios, five) => html`<section class="reach-flow" id="workflows" aria-labelledby="workflows-title" data-river="0.82">
   <div class="wrap"><div class="words" data-quiet><h2 id="workflows-title">${title}</h2><p class="intro">${intro}</p>${more(link)}${watchLink(video, watch)}</div></div>
-  ${heroFlow}
+  ${releaseFlow}
+  ${scenarios.length > 0 && html`<div class="wrap flow-more" data-quiet><h3>${moreTitle}</h3>${scenarioCards(scenarios.filter(scenario => five.includes(scenario.id)).sort((a, b) => five.indexOf(a.id) - five.indexOf(b.id)))}<p class="after-cards"><a class="more" href="/scenarios/">All ${scenarios.length} scenarios ${icon('arrow')}</a></p></div>`}
   ${shot && html`<div class="wrap">${shotFigure(shot)}</div>`}
 </section>`;
 
@@ -108,14 +113,14 @@ const structuredData = site => [
 
 const videoFor = (slug, modules, videos) => videoOf(modules.find(module => module.slug === slug), videos);
 
-export const homePage = ({ site, modules: all, videos, shots }) => page({
+export const homePage = ({ site, modules: all, videos, shots, scenarios }) => page({
   site,
   path: '/',
   title: site.home.title,
   description: site.home.description,
-  styles: ['home', 'river'],
-  scripts: ['flow', ...(shots.some(shot => shot.module === 'workflows') ? ['shots'] : [])],
-  modules: ['river'],
+  styles: ['flow', 'home', 'river', ...(scenarios.length ? ['scenarios'] : [])],
+  scripts: shots.some(shot => shot.module === 'workflows') ? ['shots'] : [],
+  modules: ['flow', 'river'],
   tool: motionButton,
   data: structuredData(site),
   body: html`${riverCanvas}
@@ -125,7 +130,7 @@ ${story({ id: 'models', river: 0.72, icons: ['claude', 'googlegemini'], part: si
 ${story({ id: 'memory', river: 0.27, icons: ['rag', 'database', 'document'], part: site.memory })}
 ${story({ id: 'studio', river: 0.73, icons: ['git', 'csharp', 'go', 'dotnet'], part: site.studio })}
 ${story({ id: 'tickets', river: 0.27, icons: ['python', 'typescript', 'java', 'rust'], part: site.tickets, video: videoFor('tickets', all, videos) })}
-${flowSection(site.flow, videoFor('workflows', all, videos), shots.find(shot => shot.module === 'workflows'))}
+${flowSection(site.flow, videoFor('workflows', all, videos), shots.find(shot => shot.module === 'workflows'), scenarios, site.scenarios.home)}
 ${architecture(site.planes, site.deploy)}
 ${governance(site.governance)}
 ${security(site.security)}

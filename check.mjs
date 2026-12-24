@@ -17,7 +17,7 @@ const pages = new Map(htmlFiles('.').map(file => [`/${file.replace(/index\.html$
 const problems = [];
 
 const checkLink = (from, target) => {
-  const [path, anchor] = target.split('#');
+  const [path, anchor] = target.replace(/\?[^#]*/, '').split('#');
   const page = path || from;
   if (!pages.has(page) && !(existsSync(join(ROOT, page)) && !page.endsWith('/'))) problems.push(`${from}: ${target} does not exist`);
   else if (anchor && pages.has(page) && !pages.get(page).includes(`id="${anchor}"`)) problems.push(`${from}: no #${anchor} on ${page}`);

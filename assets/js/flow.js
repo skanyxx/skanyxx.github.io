@@ -1,364 +1,299 @@
-// The hero's example run. The page already shows the run as a still picture, waiting for a person;
-// this plays it, lets the visitor decide, and draws the light that travels along the links.
-(() => {
-  const LIME = [205, 250, 76];
-  const AMBER = [255, 184, 77];
-  const DOT_GAP = 24;
-  const LIGHT_REACH = 130;
-  const LIGHT_SPEED = 0.34; // CSS pixels per millisecond
-  const TRAIL = 110;
-  const MAX_FRAME = 50;
-  const START_SHARE = 0.25; // of the canvas in view before the run starts
+// Plays a flow. The page already shows it as a still picture; this runs it step by step, stops where a person decides,
+// and follows the answer. The page says in [data-run] which steps and links there are (templates/flow.mjs).
+import { liveSteps, isLive } from './flow-live.js';
+import { lightOf } from './flow-light.js';
 
-  const flow = document.getElementById('flow');
-  const view = flow.querySelector('.flow-view');
-  const stage = flow.querySelector('.stage');
-  const canvas = view.querySelector('canvas');
-  const ink = canvas.getContext('2d');
+const START_SHARE = 0.25; // of the picture in view before the run starts
+const PEEK = 120; // pixels in view that are enough where the flow is what the page is about
+const PACE = { search: 900, branch: 500, output: 600 };
+const TOOL = 1100;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+const play = flow => {
+  const { steps, links, loops } = JSON.parse(flow.querySelector('[data-run]').textContent);
+  const stepOf = Object.fromEntries(steps.map(step => [step.id, step]));
+  const nodes = Object.fromEntries([...flow.querySelectorAll('[data-node]')].map(el => [el.dataset.node, el]));
+  const [first] = steps;
   const status = flow.querySelector('[data-status]');
   const again = flow.querySelector('[data-again]');
-  const decide = flow.querySelector('.node-decide');
-  const nodes = Object.fromEntries([...flow.querySelectorAll('[data-node]')].map(el => [el.dataset.node, el]));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const hold = flow.querySelector('[data-hold]');
+  const ends = [...flow.querySelectorAll('[data-end]')];
+  const tops = [...new Set(steps.filter(step => step.top && step !== first).map(step => step.top))];
 
   let paused = false;
   let visible = false;
-  let frame = 0;
-  let last = 0;
-  let clock = 0;
-  let timers = [];
-  let lights = [];
-  let paths = {};
-  let dots = null;
-  let size = { width: 0, height: 0 };
-  let glow = { x: 0, y: 0, tx: 0, ty: 0, warm: 1, target: 1 };
+  let started = false;
+  let turn = 0; // counts the runs: what belongs to an earlier one has no say any more
+  let choices = {};
+  let inbox = new Map();
+  let rounds = new Map();
+  let waiting = new Map(); // approval -> what to do with the answer
+  const still = () => paused || reduced.matches;
+  const light = lightOf(flow, still);
 
-  const still = () => reduced.matches || paused;
-
-  /* The run */
-
-  const wait = ms => (still() ? Promise.resolve() : new Promise(resolve => { timers.push({ at: clock + ms, resolve }); }));
+  /* What the picture shows */
 
   const setNode = (id, state, word) => {
+    if (stepOf[id].kind === 'dot') return;
     nodes[id].dataset.state = state;
-    nodes[id].querySelector('[data-word]').textContent = word;
-    aim(id, state);
+    const line = nodes[id].querySelector('[data-word]');
+    if (line) line.textContent = word;
+    if (state === 'running' || state === 'waiting') light.aim(nodes[id], state === 'waiting' ? 1 : 0);
   };
 
   const setLink = (id, state) => {
-    flow.querySelectorAll(`[data-link="${id}"], [data-label="${id}"]`).forEach(el => { el.dataset.state = state; });
+    flow.querySelectorAll(`[data-link="${CSS.escape(id)}"], [data-label="${CSS.escape(id)}"]`).forEach(el => { el.dataset.state = state; });
   };
 
-  const setRun = (text, state, finished, waiting) => {
+  const count = () => {
+    const live = liveSteps({ steps, links }, choices);
+    const part = top => steps.filter(step => step.top === top);
+    const taken = tops.filter(top => part(top).some(step => live.has(step.id)));
+    const finished = taken.filter(top => part(top).every(step => nodes[step.id].dataset.state === 'succeeded'));
+    flow.querySelector('[data-finished]').textContent = `${finished.length} of ${taken.length}`;
+    flow.querySelector('[data-waiting]').textContent = waiting.size;
+  };
+
+  const say = (text, state) => {
     status.textContent = text;
     status.dataset.state = state;
-    flow.querySelector('[data-finished]').textContent = `${finished} of 6`;
-    flow.querySelector('[data-waiting]').textContent = waiting;
   };
+
+  const sayRunning = () => {
+    if (waiting.size) say('Waiting for you', 'waiting');
+    else say(Object.values(choices).at(-1) === 'approve' ? 'Approved, running' : 'Running', 'running');
+    count();
+  };
+
+  /* The run */
+
+  const out = id => links.filter(link => link.from === id);
 
   const travel = async id => {
     setLink(id, 'active');
-    if (!still()) await new Promise(resolve => { lights.push({ id, at: 0, resolve }); });
+    await light.send(id);
     setLink(id, 'done');
   };
 
-  const work = async (id, ms, word, done = 'Succeeded') => {
-    setNode(id, 'running', word);
-    await wait(ms);
+  /** Off the path: the step and all that only it leads to. */
+  const skip = async id => {
+    setNode(id, 'not-taken', 'Not taken');
+    await Promise.all(out(id).map(link => pass(link, false)));
+  };
+
+  const pass = async (link, live) => {
+    if (live) await travel(link.id);
+    else setLink(link.id, 'dim');
+    const box = inbox.get(link.to);
+    box.left -= 1;
+    box.live ||= live;
+    if (box.left > 0) return;
+    await (box.live ? reach(link.to) : skip(link.to));
+  };
+
+  const leave = id => {
+    const [on, off] = [true, false].map(want => out(id).filter(link => isLive(link, choices) === want));
+    const skipped = off.map(link => pass(link, false));
+    return Promise.all([...skipped, ...on.map(link => pass(link, true))]);
+  };
+
+  const work = async ({ id, kind, busy, done }) => {
+    for (const word of busy) {
+      setNode(id, 'running', word);
+      sayRunning();
+      await light.wait(PACE[kind] ?? (busy.length > 1 ? TOOL : 1500));
+    }
     setNode(id, 'succeeded', done);
+    sayRunning();
   };
 
-  const reset = () => {
-    ['memory', 'review', 'branch', 'approval', 'note', 'notes', 'rollback', 'report'].forEach(id => setNode(id, 'pending', 'Pending'));
-    flow.querySelectorAll('[data-link]').forEach(el => setLink(el.dataset.link, 'idle'));
-    again.hidden = true;
-    decide.hidden = true;
+  const ask = async id => {
+    setNode(id, 'waiting', steps.find(step => step.id === id).waits);
+    nodes[id].querySelector('.node-decide').hidden = false;
+    const answer = new Promise(resolve => { waiting.set(id, resolve); });
+    sayRunning();
+    showTheWay(id);
+    const choice = await answer;
+    choices = { ...choices, [id]: choice };
+    setNode(id, choice === 'approve' ? 'succeeded' : 'failed', choice === 'approve' ? 'Approved by you' : 'Rejected by you');
+    sayRunning();
+    if (choice === 'reject' && !out(id).some(link => link.when === 'reject')) end(id);
   };
 
-  const openDecision = () => {
-    setNode('approval', 'waiting', 'Waiting');
-    setRun('Waiting for you', 'waiting', 3, 1);
-    decide.hidden = false;
+  /** Rejected, and nothing leads on from there. */
+  const end = id => {
+    turn += 1;
+    light.clear();
+    waiting.clear();
+    flow.querySelectorAll('.node-decide').forEach(el => { el.hidden = true; });
+    steps.filter(step => nodes[step.id] && ['pending', 'running', 'waiting'].includes(nodes[step.id].dataset.state)).forEach(step => setNode(step.id, 'not-taken', 'Not run'));
+    flow.querySelectorAll('[data-link]:is([data-state="idle"], [data-state="active"])').forEach(el => setLink(el.dataset.link, 'dim'));
+    light.aim(nodes[id], 1);
+    say('Rejected, the run stopped here', 'failed');
+    count();
+    finish();
   };
 
-  const runToDecision = async () => {
-    reset();
-    setRun('Running', 'running', 0, 0);
-    await travel('start-memory');
-    await work('memory', 900, 'Searching', 'Found 3 cards');
-    setRun('Running', 'running', 1, 0);
-    await travel('memory-review');
-    await work('review', 1500, 'Calling read_file');
-    setRun('Running', 'running', 2, 0);
-    await travel('review-branch');
-    await work('branch', 500, 'Reading', 'Took RISKY');
-    setNode('note', 'not-taken', 'Not taken');
-    ['branch-note', 'note-join'].forEach(id => setLink(id, 'dim'));
-    await travel('branch-approval');
-    openDecision();
-  };
-
-  const finish = async () => {
-    setNode('approval', 'succeeded', 'Approved by you');
-    setRun('Approved, running', 'running', 4, 0);
-    await travel('approval-join');
-    await Promise.all([['notes', 1300, 'Writing'], ['rollback', 1800, 'Checking']].map(async ([id, ms, word]) => {
-      await travel(`join-${id}`);
-      await work(id, ms, word);
-    }));
-    setRun('Approved, running', 'running', 5, 0);
-    await Promise.all(['notes-report', 'rollback-report'].map(travel));
-    await work('report', 600, 'Writing', 'Ready');
-    setRun('Succeeded', 'succeeded', 6, 0);
-  };
-
-  const stop = () => {
-    setNode('approval', 'failed', 'Rejected by you');
-    ['notes', 'rollback', 'report'].forEach(id => setNode(id, 'not-taken', 'Not run'));
-    ['approval-join', 'join-notes', 'join-rollback', 'notes-report', 'rollback-report'].forEach(id => setLink(id, 'dim'));
-    aim('approval', 'failed');
-    setRun('Rejected, the run stopped here', 'failed', 3, 0);
+  const reach = async id => {
+    const step = stepOf[id];
+    const mine = turn;
+    if (step.kind === 'approval') await ask(id);
+    else if (step.busy) await work(step);
+    if (mine !== turn) return;
+    const loop = loops.find(({ members }) => members.at(-1) === id);
+    if (loop && !rounds.has(loop.id)) {
+      rounds.set(loop.id, 2);
+      setNode(id, 'succeeded', 'Once more');
+      await travel(loop.back);
+      loop.members.forEach(member => {
+        setNode(member, 'pending', 'Pending');
+        inbox.set(member, { left: 1, live: false });
+      });
+      links.filter(link => loop.members.includes(link.from) && loop.members.includes(link.to)).forEach(link => setLink(link.id, 'idle'));
+      setLink(loop.back, 'idle');
+      await reach(loop.members[0]);
+      return;
+    }
+    await leave(id);
   };
 
   /** While the run waits, light keeps arriving at the person and goes no further. */
-  const keepArriving = async () => {
-    while (nodes.approval.dataset.state === 'waiting' && !still()) {
-      await wait(1400);
-      if (nodes.approval.dataset.state !== 'waiting') return;
-      for (const id of ['start-memory', 'memory-review', 'review-branch', 'branch-approval']) {
-        if (still()) return;
-        await new Promise(resolve => { lights.push({ id, at: 0, resolve }); });
-        await wait(160);
+  const showTheWay = async id => {
+    const mine = turn;
+    const way = [];
+    for (let at = id; ;) {
+      const link = links.find(({ to, id: name }) => to === at && flow.querySelector(`[data-link="${CSS.escape(name)}"]`).dataset.state === 'done');
+      if (!link) break;
+      way.unshift(link.id);
+      at = link.from;
+    }
+    while (waiting.has(id) && mine === turn && !still()) {
+      await light.wait(1400);
+      for (const link of way) {
+        if (!waiting.has(id) || mine !== turn || still()) return;
+        await light.send(link, true);
+        await light.wait(160);
       }
     }
   };
 
-  /* The light */
-
-  const colour = (rgb, alpha) => `rgb(${rgb.join(' ')} / ${alpha})`;
-
-  /** Points the soft light at a step; it warms while a person is awaited. */
-  function aim(id, state) {
-    if (state !== 'running' && state !== 'waiting') return;
-    const box = nodes[id].getBoundingClientRect();
-    const frameBox = view.getBoundingClientRect();
-    glow = { ...glow, tx: box.x - frameBox.x + box.width / 2, ty: box.y - frameBox.y + box.height / 2, target: state === 'waiting' ? 1 : 0 };
-    if (still()) glow = { ...glow, x: glow.tx, y: glow.ty, warm: glow.target };
-  }
-
-  /** Even steps along a link, straight from its one curve (asking the browser for each point is slow). */
-  const tracePath = (d, scale, left, top) => {
-    const [x0, y0, x1, y1, x2, y2, x3, y3] = d.match(/-?[\d.]+/g).map(Number);
-    const on = t => {
-      const u = 1 - t;
-      const [a, b, c, e] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-      return [(a * x0 + b * x1 + c * x2 + e * x3) * scale + left, (a * y0 + b * y1 + c * y2 + e * y3) * scale + top];
-    };
-    const fine = Array.from({ length: 65 }, (_, i) => on(i / 64));
-    const step = 3 * scale;
-    const points = [fine[0]];
-    let length = 0;
-    for (let i = 1; i < fine.length; i++) {
-      const [ax, ay] = fine[i - 1];
-      const part = Math.hypot(fine[i][0] - ax, fine[i][1] - ay);
-      while (points.length * step <= length + part) {
-        const share = (points.length * step - length) / part;
-        points.push([ax + (fine[i][0] - ax) * share, ay + (fine[i][1] - ay) * share]);
-      }
-      length += part;
-    }
-    return { points, step, length };
+  const finish = () => {
+    again.hidden = false;
+    if (still()) light.draw();
   };
 
-  let measured = '';
-  const measure = () => {
-    const box = view.getBoundingClientRect();
-    const stageBox = stage.getBoundingClientRect();
-    if (measured === `${box.width} ${box.height}`) return;
-    measured = `${box.width} ${box.height}`;
-    const ratio = Math.min(devicePixelRatio, box.width < 700 ? 1.5 : 2);
-    size = { width: box.width, height: box.height };
-    canvas.width = Math.round(box.width * ratio);
-    canvas.height = Math.round(box.height * ratio);
-    ink.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-    const svg = [...stage.querySelectorAll('.links')].find(el => getComputedStyle(el).display !== 'none');
-    const scale = stageBox.width / svg.viewBox.baseVal.width;
-    paths = Object.fromEntries([...svg.querySelectorAll('[data-link]')].map(el => {
-      return [el.dataset.link, tracePath(el.getAttribute('d'), scale, stageBox.x - box.x, stageBox.y - box.y)];
-    }));
-
-    dots = document.createElement('canvas');
-    dots.width = canvas.width;
-    dots.height = canvas.height;
-    const sheet = dots.getContext('2d');
-    sheet.setTransform(ratio, 0, 0, ratio, 0, 0);
-    sheet.fillStyle = 'rgb(233 244 215 / 0.2)';
-    for (let x = DOT_GAP / 2; x < size.width; x += DOT_GAP)
-      for (let y = DOT_GAP / 2; y < size.height; y += DOT_GAP) sheet.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
-
-    aim('approval', nodes.approval.dataset.state);
-  };
-
-  const pointAt = (path, distance) => path.points[Math.min(path.points.length - 1, Math.max(0, Math.round(distance / path.step)))];
-
-  const drawGlow = () => {
-    const rgb = LIME.map((value, i) => Math.round(value + (AMBER[i] - value) * glow.warm));
-    const reach = Math.min(560, Math.max(320, size.width * 0.4));
-    const soft = ink.createRadialGradient(glow.x, glow.y, 0, glow.x, glow.y, reach);
-    soft.addColorStop(0, colour(rgb, 0.13));
-    soft.addColorStop(0.45, colour(rgb, 0.045));
-    soft.addColorStop(1, colour(rgb, 0));
-    ink.fillStyle = soft;
-    ink.fillRect(0, 0, size.width, size.height);
-  };
-
-  /** The dots of the sheet brighten as a light passes over them. */
-  const lightDots = ([lx, ly]) => {
-    const first = v => Math.ceil((v - LIGHT_REACH) / DOT_GAP) * DOT_GAP + DOT_GAP / 2;
-    for (let x = first(lx); x < lx + LIGHT_REACH; x += DOT_GAP)
-      for (let y = first(ly); y < ly + LIGHT_REACH; y += DOT_GAP) {
-        const near = 1 - Math.hypot(x - lx, y - ly) / LIGHT_REACH;
-        if (near <= 0) continue;
-        ink.fillStyle = colour(LIME, near * near * 0.9);
-        ink.fillRect(x - 1, y - 1, 2, 2);
-      }
-  };
-
-  const drawLight = light => {
-    const path = paths[light.id];
-    const head = pointAt(path, light.at);
-    lightDots(head);
-    ink.lineCap = 'round';
-    for (let back = 0; back < Math.min(TRAIL, light.at); back += 6) {
-      const strength = (1 - back / TRAIL) ** 2;
-      ink.strokeStyle = colour(LIME, strength);
-      ink.lineWidth = 1 + 2.2 * strength;
-      ink.beginPath();
-      ink.moveTo(...pointAt(path, light.at - back));
-      ink.lineTo(...pointAt(path, light.at - back - 6));
-      ink.stroke();
-    }
-    const halo = ink.createRadialGradient(...head, 0, ...head, 26);
-    halo.addColorStop(0, colour(LIME, 0.75));
-    halo.addColorStop(0.2, colour(LIME, 0.28));
-    halo.addColorStop(1, colour(LIME, 0));
-    ink.fillStyle = halo;
-    ink.fillRect(head[0] - 26, head[1] - 26, 52, 52);
-    ink.fillStyle = '#fbffe9';
-    ink.beginPath();
-    ink.arc(...head, 2.4, 0, 2 * Math.PI);
-    ink.fill();
-  };
-
-  const draw = () => {
-    ink.clearRect(0, 0, size.width, size.height);
-    drawGlow();
-    ink.drawImage(dots, 0, 0, size.width, size.height);
-    lights.forEach(drawLight);
-  };
-
-  const advance = elapsed => {
-    clock += elapsed;
-    const ease = 1 - Math.exp(-elapsed / 420);
-    glow = {
-      ...glow,
-      x: glow.x + (glow.tx - glow.x) * ease,
-      y: glow.y + (glow.ty - glow.y) * ease,
-      warm: glow.warm + (glow.target - glow.warm) * ease
-    };
-    const moved = lights.map(light => ({ ...light, at: light.at + elapsed * LIGHT_SPEED }));
-    const arrived = moved.filter(light => light.at >= paths[light.id].length);
-    lights = moved.filter(light => light.at < paths[light.id].length);
-    const due = timers.filter(timer => timer.at <= clock);
-    timers = timers.filter(timer => timer.at > clock);
-    [...arrived, ...due].forEach(item => item.resolve());
-  };
-
-  const tick = now => {
-    advance(Math.min(now - last, MAX_FRAME));
-    last = now;
-    draw();
-    frame = requestAnimationFrame(tick);
-  };
-
-  const update = () => {
-    cancelAnimationFrame(frame);
-    if (still() || !visible) { draw(); return; }
-    last = performance.now();
-    frame = requestAnimationFrame(tick);
-  };
-
-  /** Without motion nothing may stay half way: every light and pause ends at once. */
-  const settle = () => {
-    const open = [...lights, ...timers];
-    lights = [];
-    timers = [];
-    open.forEach(item => item.resolve());
+  const run = async () => {
+    turn += 1;
+    const mine = turn;
+    light.clear();
+    choices = {};
+    rounds = new Map();
+    waiting = new Map();
+    inbox = new Map(steps.map(({ id }) => [id, { left: links.filter(link => link.to === id).length, live: false }]));
+    steps.slice(1).forEach(({ id }) => setNode(id, 'pending', 'Pending'));
+    flow.querySelectorAll('[data-link]').forEach(el => setLink(el.dataset.link, 'idle'));
+    flow.querySelectorAll('.node-decide').forEach(el => { el.hidden = true; });
+    ends.forEach(el => { delete el.dataset.chosen; });
+    if (!again.hasAttribute('data-always')) again.hidden = true;
+    sayRunning();
+    if (still()) light.draw();
+    await reach(first.id);
+    if (mine !== turn) return;
+    say(Object.values(choices).includes('reject') ? 'Finished, after a no' : 'Succeeded', 'succeeded');
+    count();
+    finish();
   };
 
   /* Wiring */
 
-  const play = async () => {
-    await runToDecision();
-    keepArriving();
+  const onDecide = event => {
+    const button = event.target.closest('[data-decide]');
+    if (!button) return;
+    const node = button.closest('[data-node]');
+    const answer = waiting.get(node.dataset.node);
+    if (!answer) return;
+    waiting.delete(node.dataset.node);
+    node.querySelector('.node-decide').hidden = true;
+    status.setAttribute('role', 'status');
+    node.tabIndex = -1;
+    node.focus({ preventScroll: true });
+    light.dropVisitors();
+    ends.filter(el => el.dataset.of === node.dataset.node).forEach(el => { el.dataset.chosen = el.dataset.end === button.dataset.decide; });
+    answer(button.dataset.decide);
+    if (still()) setTimeout(light.draw);
   };
 
-  decide.addEventListener('click', async event => {
-    const choice = event.target.closest('[data-decide]')?.dataset.decide;
-    if (!choice) return;
-    decide.hidden = true;
-    status.setAttribute('role', 'status');
-    nodes.approval.tabIndex = -1;
-    nodes.approval.focus({ preventScroll: true });
-    lights = [];
-    if (choice === 'approve') await finish();
-    else stop();
-    again.hidden = false;
-    if (still()) draw();
-  });
+  const onAgain = () => {
+    if (!again.hasAttribute('data-always')) nodes[first.id].tabIndex = -1, nodes[first.id].focus({ preventScroll: true });
+    started = true;
+    run();
+  };
 
-  again.addEventListener('click', async () => {
-    nodes.approval.focus({ preventScroll: true });
-    await play();
-    if (still()) draw();
-  });
+  const setPaused = value => {
+    paused = value;
+    if (paused) light.settle();
+    light.run(visible);
+    if (!paused) [...waiting.keys()].forEach(showTheWay);
+    if (hold) hold.textContent = paused ? 'Play motion' : 'Pause motion';
+  };
+  const onMotion = event => setPaused(event.detail.paused);
+  const onHold = () => setPaused(!paused);
+  const onReduced = () => {
+    if (hold) hold.hidden = reduced.matches;
+    if (reduced.matches) light.settle();
+    light.run(visible);
+  };
 
-  addEventListener('skanyxx:motion', event => {
-    paused = event.detail.paused;
-    if (paused) settle();
-    update();
-    if (!paused) keepArriving();
-  });
-
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) settle();
-    update();
-  });
+  const size = new ResizeObserver(() => { light.measure(); light.draw(); });
+  const seen = new IntersectionObserver(entries => {
+    const entry = entries.at(-1); // several changes can arrive at once
+    visible = entry.isIntersecting;
+    light.run(visible);
+    const peeks = again.hasAttribute('data-always') && entry.intersectionRect.height > PEEK;
+    if (started || !(peeks || entry.intersectionRatio >= START_SHARE)) return;
+    started = true;
+    run();
+  }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, START_SHARE] });
 
   /** The canvas and its numbers are made only when the flow comes near the screen. */
-  const begin = () => {
-    new ResizeObserver(() => { measure(); draw(); }).observe(view);
-    measure();
-    flow.classList.add('is-lit');
-    glow = { ...glow, x: glow.tx, y: glow.ty };
-
-    if (reduced.matches) openDecision();
-    let started = reduced.matches;
-    new IntersectionObserver(entries => {
-      const entry = entries.at(-1); // several changes can arrive at once
-      visible = entry.isIntersecting;
-      update();
-      if (entry.intersectionRatio < START_SHARE || started) return;
-      started = true;
-      play();
-    }, { threshold: [0, START_SHARE] }).observe(view);
-  };
-
   const near = new IntersectionObserver(entries => {
     if (!entries.at(-1).isIntersecting) return;
     near.disconnect();
-    begin();
+    light.measure();
+    size.observe(light.view);
+    flow.classList.add('is-lit');
+    seen.observe(light.view);
+    if (reduced.matches && !started) {
+      started = true;
+      run();
+    }
   }, { rootMargin: '900px' });
-  near.observe(view);
-})();
+
+  flow.addEventListener('click', onDecide);
+  again.addEventListener('click', onAgain);
+  hold?.addEventListener('click', onHold);
+  addEventListener('skanyxx:motion', onMotion);
+  reduced.addEventListener('change', onReduced);
+  if (again.hasAttribute('data-always')) again.hidden = false;
+  if (hold) hold.hidden = reduced.matches;
+  near.observe(light.view);
+
+  return () => {
+    turn += 1;
+    light.stop();
+    [near, seen, size].forEach(observer => observer.disconnect());
+    removeEventListener('skanyxx:motion', onMotion);
+    reduced.removeEventListener('change', onReduced);
+  };
+};
+
+const playing = new Map();
+
+export const startFlow = flow => { playing.set(flow, play(flow)); };
+
+export const stopFlow = flow => {
+  playing.get(flow)?.();
+  playing.delete(flow);
+};
+
+document.querySelectorAll('.flow').forEach(startFlow);
