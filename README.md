@@ -31,7 +31,8 @@ Commit the generated pages together with their sources. The same content always 
 Generated, never edited by hand: `index.html`, `404.html`, `modules/`, `videos/`, `sitemap.xml`, `robots.txt`.
 
 A video appears once its files are there and `clearedVideos` in `content/site.json` names it; until then its part of the
-page is left out. `assets/og.png` is a 1200 × 630 screenshot of `tools/og.html`.
+page is left out. `assets/og.png` is a 1200 × 630 screenshot of `tools/og.html`, and
+`favicon.ico` is `assets/favicon.svg` at 32 × 32, for browsers that ask for it.
 
 ## Release
 

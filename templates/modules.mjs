@@ -88,7 +88,7 @@ export const modulePage = ({ site, modules, videos, shots }, module) => {
     path: modulePath(module),
     title: `${module.name} | Skanyxx, the workspace for AI agents`,
     description: describe(module),
-    scripts: video ? ['videos'] : [],
+    scripts: [...(video ? ['videos'] : []), ...(pictures.length > 0 ? ['shots'] : [])],
     data: [breadcrumbs([['Skanyxx', '/'], ['Modules', '/modules/'], [module.name, modulePath(module)]])],
     body: html`<div class="page-top" style="--shift:${(modules.indexOf(module) * 37) % 100}%"><div class="wrap page-head">
   <p class="crumbs"><a href="/modules/">Modules</a> / ${module.group}</p>

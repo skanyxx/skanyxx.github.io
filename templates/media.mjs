@@ -2,7 +2,8 @@ import { html } from './html.mjs';
 
 export const VIDEO_SIZE = { width: 1280, height: 720 };
 
-export const shotFigure = shot => html`<figure class="shot"><img src="/assets/shots/${shot.file}" width="${shot.width}" height="${shot.height}" alt="${shot.alt}" loading="lazy" decoding="async"></figure>`;
+/** A screenshot with its line. The link opens the file; shots.js opens it large on the page instead. */
+export const shotFigure = shot => html`<figure class="shot" data-quiet><a href="/assets/shots/${shot.file}"><img src="/assets/shots/${shot.file}" width="${shot.width}" height="${shot.height}" alt="${shot.alt}" loading="lazy" decoding="async"></a><figcaption>Screenshot: ${shot.caption}</figcaption></figure>`;
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 

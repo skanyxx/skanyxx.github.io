@@ -214,7 +214,16 @@ p { text-wrap: pretty; }
   .map .node-icon { display: none; }
 }
 .shot { margin-top: clamp(2.5rem, 5vw, 4rem); }
-.shot img { width: 100%; border: 1px solid var(--line-strong); border-radius: 12px; }
+.shot img { width: 100%; border: 1px solid var(--line-strong); border-radius: 12px; transition: border-color 0.18s; }
+.shot a { display: block; border-radius: 12px; cursor: zoom-in; }
+.shot a:hover img { border-color: var(--lime); }
+.shot figcaption { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
+.viewer { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--ink); color: var(--text); }
+.viewer::backdrop { background: var(--ink); }
+.viewer-sheet { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; }
+.viewer-sheet:focus-visible { outline-offset: -3px; }
+.viewer-sheet img { width: max(100%, 75rem); max-width: none; height: auto; }
+.viewer form { position: fixed; right: 1rem; bottom: 1rem; }
 .band > h2 { margin-bottom: clamp(1.75rem, 3.5vw, 3rem); }
 .steps { counter-reset: step; }
 .steps li { position: relative; padding: 0.9rem 0 0.9rem 2.75rem; border-top: 1px solid var(--line); }

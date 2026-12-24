@@ -110,7 +110,7 @@ export const homePage = ({ site, modules: all, videos, shots }) => page({
   title: site.home.title,
   description: site.home.description,
   styles: ['home', 'river'],
-  scripts: ['flow'],
+  scripts: ['flow', ...(shots.some(shot => shot.module === 'workflows') ? ['shots'] : [])],
   modules: ['river'],
   tool: motionButton,
   data: structuredData(site),

@@ -13,7 +13,7 @@ const VIDEO_TYPES = ['mp4', 'jpg', 'vtt'];
 
 // Anything that is not named here stops the release, so a new kind of file needs a decision first.
 const PUBLIC = [
-  /^(\.nojekyll|CNAME|README\.md|robots\.txt|sitemap\.xml|404\.html|index\.html|(build|check|release)\.mjs)$/,
+  /^(\.nojekyll|CNAME|README\.md|favicon\.ico|robots\.txt|sitemap\.xml|404\.html|index\.html|(build|check|release)\.mjs)$/,
   /^(modules|videos)\/([a-z0-9-]+\/)?index\.html$/,
   /^content\/(modules|site)\.json$/,
   /^templates\/[a-z-]+\.mjs$/,
