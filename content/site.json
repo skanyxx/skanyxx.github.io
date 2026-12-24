@@ -302,7 +302,8 @@
     "link": [
       "/modules/tickets/",
       "How ticket runs work"
-    ]
+    ],
+    "watch": "Watch a ticket run in Skanyxx"
   },
   "flow": {
     "title": "Light moves on when a person says yes",

@@ -25,6 +25,7 @@ body::before { content: ""; z-index: -2; background: url("/assets/river-still.jp
 .words .intro { color: #c6cbbd; }
 .words p { color: #b9beb0; }
 .words .more { margin-top: 1.75rem; }
+.words p:has(.more) + p .more { margin-top: 0.75rem; }
 
 @media (min-width: 56.25rem) {
   .reach { min-height: 88vh; }

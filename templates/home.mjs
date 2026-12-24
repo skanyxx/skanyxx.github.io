@@ -30,15 +30,17 @@ const hero = (site, videos) => html`<section class="source">
 
 const list = items => html`<ul class="facts">${items.map(item => html`<li><h3>${item.title ?? item.name}${tag(item.tag)}${item.role && html` <span class="mono">${item.role}</span>`}</h3><p>${item.text}</p></li>`)}</ul>`;
 
-const story = ({ id, river, icons, part }) => reach({ id, river, icons }, html`<h2 id="${id}-title">${part.title}</h2>
+const watchLink = (video, label) => video && more([`/videos/#${video.slug}`, label]);
+
+const story = ({ id, river, icons, part, video }) => reach({ id, river, icons }, html`<h2 id="${id}-title">${part.title}</h2>
     <p class="intro">${part.text}</p>
     ${part.points && html`<ul class="points">${part.points.map(point => html`<li>${point}</li>`)}</ul>`}
-    ${more(part.link)}`);
+    ${more(part.link)}${watchLink(video, part.watch)}`);
 
 const people = ({ title, items }) => reach({ id: 'product', river: 0.24, icons: ['ai'] }, html`<h2 id="product-title">${title}</h2>${list(items)}`);
 
 const flowSection = ({ title, intro, link, watch }, video, shot) => html`<section class="reach-flow" id="workflows" aria-labelledby="workflows-title" data-river="0.82">
-  <div class="wrap"><div class="words" data-quiet><h2 id="workflows-title">${title}</h2><p class="intro">${intro}</p>${more(link)}${video && more([`/videos/#${video.slug}`, watch])}</div></div>
+  <div class="wrap"><div class="words" data-quiet><h2 id="workflows-title">${title}</h2><p class="intro">${intro}</p>${more(link)}${watchLink(video, watch)}</div></div>
   ${heroFlow}
   ${shot && html`<div class="wrap">${shotFigure(shot)}</div>`}
 </section>`;
@@ -104,6 +106,8 @@ const structuredData = site => [
   }
 ];
 
+const videoFor = (slug, modules, videos) => videoOf(modules.find(module => module.slug === slug), videos);
+
 export const homePage = ({ site, modules: all, videos, shots }) => page({
   site,
   path: '/',
@@ -120,8 +124,8 @@ ${people(site.people)}
 ${story({ id: 'models', river: 0.72, icons: ['claude', 'googlegemini'], part: site.models })}
 ${story({ id: 'memory', river: 0.27, icons: ['rag', 'database', 'document'], part: site.memory })}
 ${story({ id: 'studio', river: 0.73, icons: ['git', 'csharp', 'go', 'dotnet'], part: site.studio })}
-${story({ id: 'tickets', river: 0.27, icons: ['python', 'typescript', 'java', 'rust'], part: site.tickets })}
-${flowSection(site.flow, videoOf(all.find(module => module.slug === 'workflows'), videos), shots.find(shot => shot.module === 'workflows'))}
+${story({ id: 'tickets', river: 0.27, icons: ['python', 'typescript', 'java', 'rust'], part: site.tickets, video: videoFor('tickets', all, videos) })}
+${flowSection(site.flow, videoFor('workflows', all, videos), shots.find(shot => shot.module === 'workflows'))}
 ${architecture(site.planes, site.deploy)}
 ${governance(site.governance)}
 ${security(site.security)}
